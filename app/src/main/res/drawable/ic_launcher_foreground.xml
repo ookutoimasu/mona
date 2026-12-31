@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Vinyl disc body with off-center radial graphite gradient (36% / 32%) and thin bright rim -->
+    <path
+        android:pathData="M 54,21.5 A 32.5,32.5 0 1,0 54,86.5 A 32.5,32.5 0 1,0 54,21.5 Z"
+        android:strokeColor="#57FFFFFF"
+        android:strokeWidth="0.8">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="44.9"
+                android:centerY="42.3"
+                android:gradientRadius="46.5"
+                android:type="radial">
+                <item android:color="#FF4B505C" android:offset="0.0" />
+                <item android:color="#FF2D3039" android:offset="0.52" />
+                <item android:color="#FF1C1F26" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 3 concentric white grooves -->
+    <path
+        android:pathData="M 54,26.2 A 27.8,27.8 0 1,0 54,81.8 A 27.8,27.8 0 1,0 54,26.2 Z"
+        android:strokeAlpha="0.24"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="0.6" />
+    <path
+        android:pathData="M 54,30.6 A 23.4,23.4 0 1,0 54,77.4 A 23.4,23.4 0 1,0 54,30.6 Z"
+        android:strokeAlpha="0.19"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="0.55" />
+    <path
+        android:pathData="M 54,35.0 A 19.0,19.0 0 1,0 54,73.0 A 19.0,19.0 0 1,0 54,35.0 Z"
+        android:strokeAlpha="0.23"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="0.6" />
+
+    <!-- Subtle crescent specular highlight clipped inside the disc -->
+    <group>
+        <clip-path android:pathData="M 54,21.5 A 32.5,32.5 0 1,0 54,86.5 A 32.5,32.5 0 1,0 54,21.5 Z" />
+        <path android:pathData="M 72.99,31.36 A 30.31,30.31 0 1,0 32.82,72.99 A 27.39,27.39 0 0,1 72.99,31.36 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="32.82"
+                    android:endY="72.99"
+                    android:startX="72.99"
+                    android:startY="31.36"
+                    android:type="linear">
+                    <item android:color="#00FFFFFF" android:offset="0.0" />
+                    <item android:color="#7AFFFFFF" android:offset="0.44" />
+                    <item android:color="#00FFFFFF" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+
+    <!-- Inner label ring -->
+    <path
+        android:pathData="M 54,44.14 A 9.86,9.86 0 1,0 54,63.86 A 9.86,9.86 0 1,0 54,44.14 Z"
+        android:strokeColor="#66FFFFFF"
+        android:strokeWidth="0.85" />
+
+    <!-- Center spindle hole -->
+    <path
+        android:fillColor="#FF09090B"
+        android:pathData="M 54,50.86 A 3.14,3.14 0 1,0 54,57.14 A 3.14,3.14 0 1,0 54,50.86 Z"
+        android:strokeColor="#80FFFFFF"
+        android:strokeWidth="0.6" />
+
+    <!-- Small white dot centered at 6 o'clock on the inner ring -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M 54,61.08 A 2.78,2.78 0 1,0 54,66.64 A 2.78,2.78 0 1,0 54,61.08 Z"
+        android:strokeColor="#FF181A20"
+        android:strokeWidth="0.65" />
+
+</vector>

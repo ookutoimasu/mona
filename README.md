@@ -1,70 +1,104 @@
-<div align="center">
+<p align="center">
+  <img src="docs/assets/mona-icon.png" alt="Mona Icon" width="96" height="96" />
+</p>
 
-# Mona
+<h1 align="center">Mona</h1>
 
-**Monochrome Optical Liquid Glass music player for Android**
+<p align="center">
+  Monochrome Optical Liquid Glass music player for Android with Google Drive cloud sync, Vinyl mode, synced lyrics, TV Cast, and Mona Jam.
+</p>
 
-Personal offline-first replacement for music streaming apps with Google Drive library sync, synced lyrics, AIMP-style crossfade, 1-click TV casting, and cross-device remote control.
+<p align="center">
+  <a href="https://github.com/ookutoimasu/mona/releases/latest">
+    <img src="https://img.shields.io/badge/release-v0.9.3-111318?style=flat-square&labelColor=272A30" alt="Release v0.9.3" />
+  </a>
+  <img src="https://img.shields.io/badge/platform-Android%207.0%2B%20(API%2024%2B)-111318?style=flat-square&labelColor=272A30" alt="Android 7.0+" />
+  <img src="https://img.shields.io/badge/kotlin-Jetpack%20Compose-111318?style=flat-square&labelColor=272A30" alt="Kotlin & Jetpack Compose" />
+  <img src="https://img.shields.io/badge/license-MIT-111318?style=flat-square&labelColor=272A30" alt="MIT License" />
+</p>
 
-[![Platform](https://img.shields.io/badge/Platform-Android-111111?style=flat-square&logo=android&logoColor=white)](https://github.com/ookutoimasu/mona/releases/latest)
-[![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack_Compose-111111?style=flat-square&logo=kotlin&logoColor=white)](https://github.com/ookutoimasu/mona)
-[![Latest Release](https://img.shields.io/github/v/release/ookutoimasu/mona?style=flat-square&color=111111&label=Release)](https://github.com/ookutoimasu/mona/releases/latest)
-
-</div>
+<p align="center">
+  <a href="https://github.com/ookutoimasu/mona/releases/latest"><strong>Download Mona-v0.9.3.apk</strong></a>
+</p>
 
 ---
 
 ## Features
 
-- **Monochrome Liquid Glass UI** — **White** and **Black (OLED)** themes built with real-time backdrop blur (`Haze`), spring-driven interactions, **`Onest`** typography, and an optional **Monochrome covers** toggle.
-- **Google Drive Sync & Offline Mode** — 2-click OAuth 2.0 (PKCE) sign-in, fast metadata indexing via HTTP Range (`ID3v2` / `FLAC` / `M4A`), bidirectional playlist/favorites/pin sync (`_app/library.json`), direct streaming in `ExoPlayer`, and Spotify-style offline downloads.
-- **Local Library Import** — Zero-permission Storage Access Framework (SAF) import for individual `MP3` / `FLAC` / `M4A` / `OGG` / `WAV` files or full folders.
-- **AIMP-Style Audio Engine** — Built on `Media3 ExoPlayer` + `MediaSessionService` with smooth volume fade on pause/skip, dual-player gapless **crossfade** (`Off / 1s / 2s / 3s / 5s`), lockscreen/headset controls, and directional cover-swipe animations.
-- **Synced Lyrics (Offline-First)** — Embedded tags (`USLT` / `SYLT` / `FLAC` / `©lyr`), local/Drive `.lrc` files, and automatic lookup via **LRCLIB API** with offline Room caching, live 1-line preview under the cover, inline player card, and smooth fullscreen lyrics with tap-to-seek.
-- **Spotify-Inspired One-Handed UX** — `Home` quick-access grid & carousels, unified `Search`, `Your Library` with pinning, half-to-full expandable context sheets, custom playlist covers (`PickVisualMedia`), `Edit playlist` drag-and-drop, `Add to this playlist` with bottom search, and swipe gestures in `Queue` (right to like, left to remove).
-- **1-Click Casting & Mona Connect** — Unified device picker for **Google Cast** and **Samsung/LG UPnP DLNA** TVs (with an embedded local HTTP Range server and automatic cover art streaming), plus **Mona Connect** (`Phone ↔ Phone / Tablet`) via Firebase Realtime Database REST+SSE and local Wi-Fi NSD discovery.
-- **Built-in Updates** — Zero-permission update checker and APK downloader via **GitHub Releases API** + Android `DownloadManager`.
+- **Monochrome Optical Liquid Glass UI** — Pure Studio `White` and True OLED `Black` (`#000000`) themes with `Haze` backdrop blur, hairline borders, unified `Onest` typography (`tnum` tabular numerals), and a GPU-accelerated `Circular Reveal` theme transition.
+- **Vinyl Mode & Turntable Physics** — Toggleable spinning graphite vinyl disc with concentric grooves, fixed diagonal specular highlights, optional `Monochrome covers`, tap-to-play/pause, swipe-to-skip, and synchronized analog brake/spin-up audio physics powered by ExoPlayer.
+- **Smooth Audio & Visual Transitions** — AIMP-inspired cover crossfades and dual-player audio crossfade/smooth fade, plus tactile continuous drag-and-drop reordering in `Queue` and `Edit playlist`.
+- **Google Drive Cloud Library** — OAuth 2.0 PKCE sign-in, parallel HTTP Range metadata & artwork indexing across `.mp3`, `.m4a`, `.mp4`, `.aac`, `.flac`, `.opus`, `.ogg`, `.oga`, `.wav`, `.webm`, and `.mka`, Spotify-style offline downloads, auto-imported `_app/playlists/*.json`, real artist portraits from `_app/artists/` (with lazy Deezer fallback), and playlist/album sharing via `mona://share` + server-side `files.copy`.
+- **Synced Lyrics** — Embedded lyrics (`©lyr` / `USLT`), local `.lrc` import, `LRCLIB` lookup, offline caching, 1-line synced preview in the player, and fullscreen lyrics view.
+- **Smart Multi-Artist Indexing** — Splits collaborative tags (`FEDUK, OG Buda`, `feat.`, `ft.`, `;`, ` / `) while protecting compound band names (`Tyler, The Creator`, `Earth, Wind & Fire`, `Simon & Garfunkel`, `Florence + The Machine`).
+- **TV Casting (Cast & Samsung DLNA)** — Built-in `LocalCastHttpServer` with accurate MIME/DLNA `protocolInfo`, automatic cover art transmission, Google Cast, and Samsung UPnP/DLNA support.
+- **Mona Connect & Mona Jam** — Cross-device remote playback control via Firebase RTDB + local Wi-Fi NSD, plus collaborative **Mona Jam** rooms (`mona://jam?code=...`) with shared queue and optional synced listening.
+- **Compact Output Switcher & In-App Updates** — Native Android 14+ System Output Switcher / compact glass fallback pop-up on Android 11–13, silent GitHub Releases update checker, and conditional `Last crash report` viewer in `Settings`.
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Language & UI | Kotlin, Jetpack Compose, Material 3, `Onest` |
-| Glass & Blur | Haze (`hazeSource` + real-time backdrop blur) |
-| Audio Engine | Media3 ExoPlayer, `MediaSessionService`, dual-player `ForwardingPlayer` |
-| Local Storage | Room (SQLite), DataStore Preferences, Android Keystore (`AES-GCM`) |
-| Networking & Cloud | OkHttp, Google Drive API v3 (OAuth 2.0 PKCE), LRCLIB API |
-| Casting & Connect | Google Cast SDK, `MediaRouter`, pure-Kotlin UPnP/DLNA, `NsdManager`, Firebase RTDB REST+SSE |
-| Updates | GitHub Releases API, Android `DownloadManager` |
+- **Language & UI:** Kotlin, Jetpack Compose, Material 3, `Haze` backdrop blur, `Onest` font
+- **Media & Playback:** Media3 ExoPlayer, `MediaSessionService`, dual-player crossfade engine
+- **Storage & Sync:** Room (non-destructive migrations), DataStore Preferences, OkHttp, Android Keystore (AES-GCM)
+- **Casting & Connectivity:** Google Cast SDK, custom UPnP/DLNA + SSDP controller, `NsdManager`, Firebase RTDB REST
+- **Diagnostics & Updates:** `UncaughtExceptionHandler` local crash store, GitHub Releases API + `DownloadManager`
 
 ---
 
-## Download & Install
+## Project Structure
 
-1. Open the [**Releases**](https://github.com/ookutoimasu/mona/releases/latest) page.
-2. Download the latest `Mona-*.apk` file.
-3. Install it on your Android device (Android 8.0+ recommended).
-4. Future updates can be checked and downloaded directly inside **`Settings → About & Updates`**.
+```text
+app/src/main/java/com/example/
+├── MainActivity.kt               # Edge-to-edge host, deep links, theme reveal root
+├── MonaApplication.kt            # Application entry & crash reporter initialization
+├── cast/                         # Google Cast, Samsung UPnP/DLNA, LocalCastHttpServer
+├── connect/                      # Mona Connect (Firebase RTDB + local Wi-Fi NSD)
+├── data/
+│   ├── artists/                  # Drive _app/artists/ sync & lazy Deezer portraits
+│   ├── db/                       # Room database, entities, migrations
+│   ├── drive/                    # OAuth PKCE, Drive API, sync, shares, offline cache
+│   ├── importer/                 # MP4/M4A, Ogg/Opus, WAV, ID3v2/FLAC metadata parsers
+│   ├── lyrics/                   # Embedded tags, .lrc, LRCLIB & cache repository
+│   ├── metadata/                 # Shared multi-artist parser
+│   ├── prefs/                    # DataStore user preferences
+│   └── repo/                     # Unified library repository
+├── diagnostics/                  # Local Last crash report store
+├── jam/                          # Mona Jam room manager & models
+├── playback/                     # PlaybackController, crossfade, Output Switcher
+├── ui/
+│   ├── components/               # Floating chrome, custom icons, reorderable list
+│   ├── designsystem/             # Optical Liquid Glass primitives & popovers
+│   ├── player/                   # Fullscreen player, Vinyl disc, sheets, Jam UI
+│   ├── screens/                  # Home, Search, Library, Detail, Settings, Drive
+│   └── theme/                    # Color tokens, Onest type, Motion, Circular Reveal
+└── update/                       # GitHub Releases updater
+```
 
 ---
 
-## Screenshots
+## Installation
 
-> Add your phone screenshots here (e.g. create a `screenshots/` folder and upload 3–4 images).
+1. Download **`Mona-v0.9.3.apk`** from the [latest release](https://github.com/ookutoimasu/mona/releases/latest).
+2. Allow installing unknown apps when prompted by Android and install the APK.
+3. *(Optional)* Connect your Google Drive in **Settings → Google Drive** to stream and sync your cloud library.
 
-<!--
-<p align="center">
-  <img src="screenshots/home.png" width="22%" />
-  <img src="screenshots/player.png" width="22%" />
-  <img src="screenshots/lyrics.png" width="22%" />
-  <img src="screenshots/queue.png" width="22%" />
-</p>
--->
+Future updates can be checked directly inside **Settings → About & Updates → Check for updates**.
+
+---
+
+## Building from Source
+
+```bash
+./gradlew testDebugUnitTest
+./gradlew assembleDebug
+```
+
+Requires JDK 17+ and Android SDK matching `compileSdk` in `app/build.gradle.kts`.
 
 ---
 
 ## License
 
-Personal project by [@ookutoimasu](https://github.com/ookutoimasu).
+Released under the [MIT License](LICENSE).
