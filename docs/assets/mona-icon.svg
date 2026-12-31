@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 68 68" width="256" height="256" fill="none">
+  <defs>
+    <radialGradient id="vinylFill" cx="44.9" cy="42.3" r="46.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4B505C" />
+      <stop offset="52%" stop-color="#2D3039" />
+      <stop offset="100%" stop-color="#1C1F26" />
+    </radialGradient>
+    <linearGradient id="glintFill" x1="72.99" y1="31.36" x2="32.82" y2="72.99" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="44%" stop-color="#FFFFFF" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <clipPath id="discClip">
+      <circle cx="54" cy="54" r="32.5" />
+    </clipPath>
+  </defs>
+
+  <!-- Vinyl disc body -->
+  <circle cx="54" cy="54" r="32.5" fill="url(#vinylFill)" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="0.8" />
+
+  <!-- 3 concentric grooves -->
+  <circle cx="54" cy="54" r="27.8" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="0.6" />
+  <circle cx="54" cy="54" r="23.4" stroke="#FFFFFF" stroke-opacity="0.19" stroke-width="0.55" />
+  <circle cx="54" cy="54" r="19.0" stroke="#FFFFFF" stroke-opacity="0.23" stroke-width="0.6" />
+
+  <!-- Subtle crescent specular highlight -->
+  <g clip-path="url(#discClip)">
+    <path d="M 72.99,31.36 A 30.31,30.31 0 1,0 32.82,72.99 A 27.39,27.39 0 0,1 72.99,31.36 Z" fill="url(#glintFill)" />
+  </g>
+
+  <!-- Inner label ring -->
+  <circle cx="54" cy="54" r="9.86" stroke="#FFFFFF" stroke-opacity="0.40" stroke-width="0.85" />
+
+  <!-- Center spindle hole -->
+  <circle cx="54" cy="54" r="3.14" fill="#09090B" stroke="#FFFFFF" stroke-opacity="0.50" stroke-width="0.6" />
+
+  <!-- White dot centered at 6 o'clock on the inner ring -->
+  <circle cx="54" cy="63.86" r="2.78" fill="#FFFFFF" stroke="#181A20" stroke-width="0.65" />
+</svg>

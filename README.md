@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/mona-icon.png" alt="Mona Icon" width="96" height="96" />
+  <img src="docs/assets/mona-icon.svg" alt="Mona Icon" width="96" height="96" />
 </p>
 
 <h1 align="center">Mona</h1>
