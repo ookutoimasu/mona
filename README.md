@@ -5,7 +5,7 @@
 <h1 align="center">Mona</h1>
 
 <p align="center">
-  Monochrome Optical Liquid Glass music player for Android with Google Drive cloud sync, Vinyl mode, synced lyrics, TV Cast, and Mona Jam.
+  monochrome spotify-like music player
 </p>
 
 <p align="center">
