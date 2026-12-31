@@ -23,6 +23,25 @@
 
 ---
 
+## Screenshots
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center"><img src="docs/screenshots/01-home.jpg" alt="Home" width="240" /><br /><sub>Home</sub></td>
+      <td align="center"><img src="docs/screenshots/02-player.jpg" alt="Player" width="240" /><br /><sub>Player</sub></td>
+      <td align="center"><img src="docs/screenshots/03-vinyl-mode.jpg" alt="Vinyl Mode" width="240" /><br /><sub>Vinyl Mode</sub></td>
+    </tr>
+    <tr>
+      <td align="center"><img src="docs/screenshots/04-album.jpg" alt="Album Detail" width="240" /><br /><sub>Album</sub></td>
+      <td align="center"><img src="docs/screenshots/05-artist.jpg" alt="Artist Detail" width="240" /><br /><sub>Artist</sub></td>
+      <td align="center"><img src="docs/screenshots/06-devices-jam.jpg" alt="Devices and Mona Jam" width="240" /><br /><sub>Devices &amp; Mona Jam</sub></td>
+    </tr>
+  </table>
+</p>
+
+---
+
 ## Features
 
 - **Monochrome Optical Liquid Glass UI** — Pure Studio `White` and True OLED `Black` (`#000000`) themes with `Haze` backdrop blur, hairline borders, unified `Onest` typography (`tnum` tabular numerals), and a GPU-accelerated `Circular Reveal` theme transition.
