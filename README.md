@@ -28,14 +28,17 @@
 <p align="center">
   <table>
     <tr>
-      <td align="center"><img src="docs/screenshots/01-home.jpg" alt="Home" width="240" /><br /><sub>Home</sub></td>
-      <td align="center"><img src="docs/screenshots/02-player.jpg" alt="Player" width="240" /><br /><sub>Player</sub></td>
-      <td align="center"><img src="docs/screenshots/03-vinyl-mode.jpg" alt="Vinyl Mode" width="240" /><br /><sub>Vinyl Mode</sub></td>
+      <td align="center"><img src="docs/screenshots/01-home.jpg" alt="Home" width="195" /><br /><sub>Home</sub></td>
+      <td align="center"><img src="docs/screenshots/02-player.jpg" alt="Player" width="195" /><br /><sub>Player</sub></td>
+      <td align="center"><img src="docs/screenshots/03-vinyl-mode.jpg" alt="Vinyl Mode" width="195" /><br /><sub>Vinyl Mode</sub></td>
+      <td align="center"><img src="docs/screenshots/07-playlist.jpg" alt="Playlist" width="195" /><br /><sub>Playlist</sub></td>
     </tr>
+  </table>
+  <table>
     <tr>
-      <td align="center"><img src="docs/screenshots/04-album.jpg" alt="Album Detail" width="240" /><br /><sub>Album</sub></td>
-      <td align="center"><img src="docs/screenshots/05-artist.jpg" alt="Artist Detail" width="240" /><br /><sub>Artist</sub></td>
-      <td align="center"><img src="docs/screenshots/06-devices-jam.jpg" alt="Devices and Mona Jam" width="240" /><br /><sub>Devices &amp; Mona Jam</sub></td>
+      <td align="center"><img src="docs/screenshots/04-album.jpg" alt="Album Detail" width="195" /><br /><sub>Album</sub></td>
+      <td align="center"><img src="docs/screenshots/05-artist.jpg" alt="Artist Detail" width="195" /><br /><sub>Artist</sub></td>
+      <td align="center"><img src="docs/screenshots/06-devices-jam.jpg" alt="Devices and Mona Jam" width="195" /><br /><sub>Devices &amp; Mona Jam</sub></td>
     </tr>
   </table>
 </p>
