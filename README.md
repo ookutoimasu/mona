@@ -100,6 +100,12 @@ app/src/main/java/com/example/
 
 ---
 
+## Building Your Library
+
+Use the bundled portable CLI in [`tools/mona-loader`](tools/mona-loader) (works standalone in any terminal or via AI coding agents like Antigravity, Claude Code, Codex, and Cursor) to download, tag, fetch lyrics/artist portraits, import Spotify/Exportify CSV playlists, or organize local audio files from **Suno**, **Udio**, **AudioCraft**, or manual downloads straight into your `Google Drive / Music` folder.
+
+---
+
 ## Installation
 
 1. Download **`Mona-v0.9.3.apk`** from the [latest release](https://github.com/ookutoimasu/mona/releases/latest).
