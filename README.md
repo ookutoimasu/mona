@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ookutoimasu/mona/releases/latest"><strong>Download Mona-v0.9.3.apk</strong></a>
+  <a href="https://github.com/ookutoimasu/mona/releases/latest"><strong>Download Mona_v0.9.3.apk</strong></a>
 </p>
 
 ---
@@ -108,7 +108,7 @@ Use the bundled portable CLI in [`tools/mona-loader`](tools/mona-loader) (works 
 
 ## Installation
 
-1. Download **`Mona-v0.9.3.apk`** from the [latest release](https://github.com/ookutoimasu/mona/releases/latest).
+1. Download **`Mona_v0.9.3.apk`** from the [latest release](https://github.com/ookutoimasu/mona/releases/latest).
 2. Allow installing unknown apps when prompted by Android and install the APK.
 3. *(Optional)* Connect your Google Drive in **Settings → Google Drive** to stream and sync your cloud library.
 
