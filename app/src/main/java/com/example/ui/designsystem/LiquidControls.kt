@@ -1,8 +1,12 @@
 package com.example.ui.designsystem
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -37,10 +41,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,8 +61,10 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -77,6 +86,8 @@ import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
 import java.io.File
+import kotlin.math.abs
+import kotlinx.coroutines.launch
 
 /**
  * Primary glossy obsidian pill CTA / Play-Pause / Active button (.liquid-ink-btn).
@@ -475,7 +486,7 @@ fun MonoCoverArt(
 }
 
 /**
- * Signature minimalist monochrome droplet scrubber (2.dp track, start dot, moving droplet with white ring, end dot).
+ * Minimalist monochrome droplet scrubber (clean rounded 2.5.dp track + single moving thumb).
  * Maintains full 48.dp touch target height for effortless one-handed seeking.
  */
 @Composable
@@ -485,12 +496,56 @@ fun MonoDropletScrubber(
     onSeekCommit: (Float) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    trackKey: Any? = null,
     testTag: String = "player_scrubber",
 ) {
     val glass = LocalMonoGlass.current
+    val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val currentOnSeekPreview by rememberUpdatedState(onSeekPreview)
+    val currentOnSeekCommit by rememberUpdatedState(onSeekCommit)
+
+    val clampedProgress = progress.coerceIn(0f, 1f)
+    val visualFraction = remember { Animatable(clampedProgress) }
     var isDragging by remember { mutableStateOf(false) }
-    var dragFraction by remember { mutableFloatStateOf(progress) }
-    val displayFraction = (if (isDragging) dragFraction else progress).coerceIn(0f, 1f)
+    var dragFraction by remember { mutableFloatStateOf(clampedProgress) }
+    val tapJumpEasing = remember { CubicBezierEasing(0.22f, 1f, 0.36f, 1f) }
+
+    // Instant snap without sliding backward when switching to a different track
+    LaunchedEffect(trackKey) {
+        isDragging = false
+        dragFraction = clampedProgress
+        visualFraction.snapTo(clampedProgress)
+    }
+
+    // Smooth 60/120fps motion between 250ms position ticks and fluid 280ms glide on tap/seek jumps
+    LaunchedEffect(clampedProgress, isDragging) {
+        if (isDragging) return@LaunchedEffect
+        val delta = abs(clampedProgress - visualFraction.value)
+        when {
+            delta < 0.0005f -> visualFraction.snapTo(clampedProgress)
+            delta > 0.03f -> visualFraction.animateTo(
+                targetValue = clampedProgress,
+                animationSpec = tween(durationMillis = 280, easing = tapJumpEasing),
+            )
+            else -> visualFraction.animateTo(
+                targetValue = clampedProgress,
+                animationSpec = tween(durationMillis = 260, easing = LinearEasing),
+            )
+        }
+    }
+
+    val displayFraction = (if (isDragging) dragFraction else visualFraction.value).coerceIn(0f, 1f)
+    val animatedThumbRadius by animateDpAsState(
+        targetValue = if (isDragging) 7.5.dp else 5.5.dp,
+        animationSpec = spring(dampingRatio = 0.78f, stiffness = 360f),
+        label = "scrubberThumbRadius",
+    )
+    val animatedTrackStroke by animateDpAsState(
+        targetValue = if (isDragging) 3.5.dp else 2.5.dp,
+        animationSpec = spring(dampingRatio = 0.78f, stiffness = 360f),
+        label = "scrubberTrackStroke",
+    )
 
     Box(
         modifier = modifier
@@ -501,7 +556,14 @@ fun MonoDropletScrubber(
                 if (!enabled) return@pointerInput
                 detectTapGestures { offset ->
                     val fraction = (offset.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
-                    onSeekCommit(fraction)
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    scope.launch {
+                        visualFraction.animateTo(
+                            targetValue = fraction,
+                            animationSpec = tween(durationMillis = 280, easing = tapJumpEasing),
+                        )
+                    }
+                    currentOnSeekCommit(fraction)
                 }
             }
             .pointerInput(enabled) {
@@ -510,16 +572,20 @@ fun MonoDropletScrubber(
                     onDragStart = { offset ->
                         isDragging = true
                         dragFraction = (offset.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
-                        onSeekPreview(dragFraction)
+                        scope.launch { visualFraction.snapTo(dragFraction) }
+                        currentOnSeekPreview(dragFraction)
                     },
                     onHorizontalDrag = { change, _ ->
                         change.consume()
                         dragFraction = (change.position.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
-                        onSeekPreview(dragFraction)
+                        scope.launch { visualFraction.snapTo(dragFraction) }
+                        currentOnSeekPreview(dragFraction)
                     },
                     onDragEnd = {
+                        val finalFraction = dragFraction
+                        scope.launch { visualFraction.snapTo(finalFraction) }
                         isDragging = false
-                        onSeekCommit(dragFraction)
+                        currentOnSeekCommit(finalFraction)
                     },
                     onDragCancel = {
                         isDragging = false
@@ -539,41 +605,28 @@ fun MonoDropletScrubber(
             val trackEnd = (size.width - pad).coerceAtLeast(trackStart)
             val trackWidth = (trackEnd - trackStart).coerceAtLeast(1f)
             val thumbX = trackStart + trackWidth * displayFraction
+            val strokePx = animatedTrackStroke.toPx()
 
-            // Base 2.dp track
+            // Base rounded track
             drawLine(
                 color = glass.scrubberTrack,
                 start = Offset(trackStart, centerY),
                 end = Offset(trackEnd, centerY),
-                strokeWidth = 2.5.dp.toPx(),
+                strokeWidth = strokePx,
                 cap = StrokeCap.Round,
             )
 
-            // Active fill
+            // Active progress fill
             drawLine(
                 color = glass.scrubberFill,
                 start = Offset(trackStart, centerY),
                 end = Offset(thumbX, centerY),
-                strokeWidth = 2.5.dp.toPx(),
+                strokeWidth = strokePx,
                 cap = StrokeCap.Round,
             )
 
-            // Start anchor dot
-            drawCircle(
-                color = glass.scrubberFill,
-                radius = 3.5.dp.toPx(),
-                center = Offset(trackStart, centerY),
-            )
-
-            // End anchor dot
-            drawCircle(
-                color = glass.scrubberTrack,
-                radius = 3.5.dp.toPx(),
-                center = Offset(trackEnd, centerY),
-            )
-
-            // Moving droplet thumb with crisp ring
-            val dropletRadius = if (isDragging) 7.5.dp.toPx() else 5.5.dp.toPx()
+            // Single moving droplet thumb with crisp ring
+            val dropletRadius = animatedThumbRadius.toPx()
             drawCircle(
                 color = glass.scrubberRing,
                 radius = dropletRadius + 2.dp.toPx(),

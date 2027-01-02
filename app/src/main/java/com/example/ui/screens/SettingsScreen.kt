@@ -35,10 +35,11 @@ import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.CloudQueue
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.DownloadDone
-import androidx.compose.material.icons.outlined.Lyrics
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.rounded.AudioFile
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,6 +65,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.connect.MonaConnectUiState
+import com.example.data.drive.DriveSyncProgress
 import com.example.data.prefs.UserPreferences
 import com.example.data.repo.StorageStats
 import com.example.playback.SleepTimerOption
@@ -95,18 +97,21 @@ fun SettingsScreen(
     storageStats: StorageStats,
     connectState: MonaConnectUiState,
     updateState: AppUpdateUiState,
+    driveSyncProgress: DriveSyncProgress = DriveSyncProgress(),
+    activeLanguageLabel: String = "",
     bottomPadding: Dp,
     onBack: () -> Unit,
     onSetOledDark: (Boolean) -> Unit,
     onSetMonochromeCovers: (Boolean) -> Unit,
+    onSetShowIncompleteAlbums: (Boolean) -> Unit = {},
+    onOpenLanguagePicker: () -> Unit,
     onImportFiles: () -> Unit,
     onImportFolder: () -> Unit,
-    onRescanLibrary: () -> Unit,
+    onRescanGoogleDrive: () -> Unit,
+    onOpenMonaLoaderGuide: () -> Unit,
     onOpenGoogleDrive: () -> Unit,
-    onSetAutoFetchLyrics: (Boolean) -> Unit,
-    onSetSyncLyricsToDrive: (Boolean) -> Unit,
-    onClearLyricsCache: () -> Unit,
     onSetSmoothFade: (Boolean) -> Unit,
+    onSetRestartTrackOnPrevious: (Boolean) -> Unit = {},
     onSetCrossfadeSeconds: (Int) -> Unit,
     onToggleOfflineOnly: () -> Unit,
     onOpenSleepTimer: () -> Unit,
@@ -222,36 +227,35 @@ fun SettingsScreen(
                         onCheckedChange = onSetMonochromeCovers,
                         testTag = "settings_monochrome_switch",
                     )
+                    HorizontalDivider(color = glass.divider)
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.settings_show_incomplete_albums),
+                        subtitle = stringResource(R.string.settings_show_incomplete_albums_subtitle),
+                        checked = preferences.showIncompleteAlbums,
+                        onCheckedChange = onSetShowIncompleteAlbums,
+                        testTag = "settings_show_incomplete_albums_switch",
+                    )
+                    HorizontalDivider(color = glass.divider)
+                    SettingsActionRow(
+                        icon = Icons.Outlined.Language,
+                        title = stringResource(R.string.settings_language),
+                        subtitle = activeLanguageLabel.ifBlank { stringResource(R.string.language_system_default) },
+                        testTag = "settings_language_row",
+                        onClick = onOpenLanguagePicker,
+                    )
                 }
             }
 
-            // 2. LIBRARY & IMPORT
+            // 2. LIBRARY & IMPORT (0.9.5 exact order)
             item(key = "section_library") {
+                val rescanSubtitle = when {
+                    driveSyncProgress.isSyncing -> driveSyncProgress.statusText.ifBlank {
+                        stringResource(R.string.settings_rescan_drive_syncing)
+                    }
+                    preferences.driveConnected -> stringResource(R.string.settings_rescan_drive_subtitle)
+                    else -> stringResource(R.string.settings_rescan_drive_connect_subtitle)
+                }
                 SettingsGlassSection(title = stringResource(R.string.settings_section_library)) {
-                    SettingsActionRow(
-                        icon = Icons.Rounded.AudioFile,
-                        title = stringResource(R.string.action_import_files),
-                        subtitle = stringResource(R.string.library_import_files_subtitle),
-                        testTag = "settings_import_files",
-                        onClick = onImportFiles,
-                    )
-                    HorizontalDivider(color = glass.divider)
-                    SettingsActionRow(
-                        icon = Icons.Rounded.FolderOpen,
-                        title = stringResource(R.string.action_import_folder),
-                        subtitle = stringResource(R.string.library_import_folder_subtitle),
-                        testTag = "settings_import_folder",
-                        onClick = onImportFolder,
-                    )
-                    HorizontalDivider(color = glass.divider)
-                    SettingsActionRow(
-                        icon = Icons.Rounded.Refresh,
-                        title = stringResource(R.string.settings_rescan_library),
-                        subtitle = stringResource(R.string.settings_rescan_subtitle),
-                        testTag = "settings_rescan_library",
-                        onClick = onRescanLibrary,
-                    )
-                    HorizontalDivider(color = glass.divider)
                     SettingsActionRow(
                         icon = Icons.Outlined.CloudQueue,
                         title = stringResource(R.string.settings_google_drive),
@@ -267,36 +271,38 @@ fun SettingsScreen(
                         testTag = "settings_google_drive",
                         onClick = onOpenGoogleDrive,
                     )
-                }
-            }
-
-            // 2B. LYRICS
-            item(key = "section_lyrics") {
-                SettingsGlassSection(title = stringResource(R.string.settings_section_lyrics)) {
-                    SettingsSwitchRow(
-                        title = stringResource(R.string.settings_lyrics_auto_fetch),
-                        subtitle = stringResource(R.string.settings_lyrics_auto_fetch_subtitle),
-                        checked = preferences.autoFetchLyrics,
-                        onCheckedChange = onSetAutoFetchLyrics,
-                        testTag = "settings_lyrics_autofetch_switch",
-                    )
-                    if (preferences.driveConnected) {
-                        HorizontalDivider(color = glass.divider)
-                        SettingsSwitchRow(
-                            title = stringResource(R.string.settings_lyrics_drive_sync),
-                            subtitle = stringResource(R.string.settings_lyrics_drive_sync_subtitle),
-                            checked = preferences.syncLyricsToDrive,
-                            onCheckedChange = onSetSyncLyricsToDrive,
-                            testTag = "settings_lyrics_drive_sync_switch",
-                        )
-                    }
                     HorizontalDivider(color = glass.divider)
                     SettingsActionRow(
-                        icon = Icons.Outlined.Lyrics,
-                        title = stringResource(R.string.settings_lyrics_clear_cache),
-                        subtitle = stringResource(R.string.settings_lyrics_clear_cache_subtitle),
-                        testTag = "settings_clear_lyrics_cache",
-                        onClick = onClearLyricsCache,
+                        icon = Icons.Rounded.Refresh,
+                        title = stringResource(R.string.settings_rescan_drive),
+                        subtitle = rescanSubtitle,
+                        enabled = !driveSyncProgress.isSyncing,
+                        testTag = "settings_rescan_drive",
+                        onClick = onRescanGoogleDrive,
+                    )
+                    HorizontalDivider(color = glass.divider)
+                    SettingsActionRow(
+                        icon = Icons.Rounded.Terminal,
+                        title = stringResource(R.string.settings_mona_loader_guide),
+                        subtitle = stringResource(R.string.settings_mona_loader_guide_subtitle),
+                        testTag = "settings_mona_loader_guide",
+                        onClick = onOpenMonaLoaderGuide,
+                    )
+                    HorizontalDivider(color = glass.divider)
+                    SettingsActionRow(
+                        icon = Icons.Rounded.AudioFile,
+                        title = stringResource(R.string.action_import_files),
+                        subtitle = stringResource(R.string.library_import_files_subtitle),
+                        testTag = "settings_import_files",
+                        onClick = onImportFiles,
+                    )
+                    HorizontalDivider(color = glass.divider)
+                    SettingsActionRow(
+                        icon = Icons.Rounded.FolderOpen,
+                        title = stringResource(R.string.action_import_folder),
+                        subtitle = stringResource(R.string.library_import_folder_subtitle),
+                        testTag = "settings_import_folder",
+                        onClick = onImportFolder,
                     )
                 }
             }
@@ -310,6 +316,14 @@ fun SettingsScreen(
                         checked = preferences.smoothFadeEnabled,
                         onCheckedChange = onSetSmoothFade,
                         testTag = "settings_smooth_fade_switch",
+                    )
+                    HorizontalDivider(color = glass.divider)
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.settings_restart_track_on_previous),
+                        subtitle = stringResource(R.string.settings_restart_track_on_previous_subtitle),
+                        checked = preferences.restartTrackOnPrevious,
+                        onCheckedChange = onSetRestartTrackOnPrevious,
+                        testTag = "settings_restart_on_previous_switch",
                     )
                     HorizontalDivider(color = glass.divider)
                     Column(
@@ -328,7 +342,8 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = glass.textSecondary,
                         )
-                        val options = listOf(0 to "Off", 1 to "1s", 2 to "2s", 3 to "3s", 5 to "5s")
+                        val offLabel = stringResource(R.string.settings_crossfade_off)
+                        val options = listOf(0 to offLabel, 1 to "1s", 2 to "2s", 3 to "3s", 5 to "5s")
                         LazyRow(
                             modifier = Modifier.fillMaxWidth(),
                             contentPadding = PaddingValues(horizontal = 2.dp),

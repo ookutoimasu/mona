@@ -17,6 +17,7 @@ data class TrackEntity(
     val album: String,
     val albumArtist: String = "",
     val trackNumber: Int? = null,
+    val trackTotal: Int? = null,
     val year: Int? = null,
     val durationMs: Long = 0L,
     val format: String = "MP3",

@@ -415,7 +415,7 @@ fun SearchScreen(
 
             // Albums
             if (showAlbums && matchedAlbums.isNotEmpty()) {
-                items(matchedAlbums, key = { "sr_album_${it.name}" }) { album ->
+                items(matchedAlbums, key = { "sr_album_${it.albumKey}" }) { album ->
                     SearchEntityRow(
                         title = album.name,
                         subtitle = "Album · ${album.artist}",

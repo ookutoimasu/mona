@@ -22,6 +22,7 @@ data class ParsedAudioTags(
     val album: String? = null,
     val albumArtist: String? = null,
     val trackNumber: Int? = null,
+    val trackTotal: Int? = null,
     val year: Int? = null,
     val durationMs: Long = 0L,
     val bitrateKbps: Int = 0,
@@ -111,6 +112,7 @@ object AudioMetadataParser {
             album = album.trim(),
             albumArtist = albumArtist.trim(),
             trackNumber = headerTags.trackNumber ?: mmrTags.trackNumber,
+            trackTotal = (headerTags.trackTotal ?: mmrTags.trackTotal)?.takeIf { it in 2..99 } ?: 0,
             year = headerTags.year ?: mmrTags.year,
             durationMs = durationMs,
             format = format,
@@ -210,8 +212,10 @@ object AudioMetadataParser {
             val artist = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST)
             val album = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM)
             val albumArtist = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST)
-            val trackNum = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_CD_TRACK_NUMBER)
-                ?.substringBefore('/')?.trim()?.toIntOrNull()
+            val rawTrack = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_CD_TRACK_NUMBER)
+            val trackNum = rawTrack?.substringBefore('/')?.trim()?.toIntOrNull()
+            val trackTotal = rawTrack?.takeIf { it.contains('/') }
+                ?.substringAfter('/')?.trim()?.toIntOrNull()?.takeIf { it in 1..99 }
             val year = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_YEAR)
                 ?.take(4)?.toIntOrNull()
             val durationMs = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
@@ -225,9 +229,10 @@ object AudioMetadataParser {
                 album = album,
                 albumArtist = albumArtist,
                 trackNumber = trackNum,
+                trackTotal = trackTotal,
                 year = year,
-                durationMs = durationMs,
                 bitrateKbps = if (bitrateBps > 0) bitrateBps / 1000 else 0,
+                durationMs = durationMs,
                 coverBytes = art,
             )
         } catch (_: Throwable) {
@@ -254,6 +259,7 @@ object AudioMetadataParser {
         var album: String? = null
         var albumArtist: String? = null
         var trackNumber: Int? = null
+        var trackTotal: Int? = null
         var year: Int? = null
         var durationMs = 0L
         var lyrics: String? = null
@@ -315,7 +321,15 @@ object AudioMetadataParser {
                                             "ARTIST" -> if (artist == null) artist = value
                                             "ALBUM" -> if (album == null) album = value
                                             "ALBUMARTIST", "ALBUM ARTIST" -> if (albumArtist == null) albumArtist = value
-                                            "TRACKNUMBER" -> if (trackNumber == null) trackNumber = value.substringBefore('/').toIntOrNull()
+                                            "TRACKNUMBER" -> {
+                                                if (trackNumber == null) trackNumber = value.substringBefore('/').trim().toIntOrNull()
+                                                if (trackTotal == null && value.contains('/')) {
+                                                    trackTotal = value.substringAfter('/').trim().toIntOrNull()?.takeIf { it in 1..99 }
+                                                }
+                                            }
+                                            "TRACKTOTAL", "TOTALTRACKS" -> if (trackTotal == null) {
+                                                trackTotal = value.trim().toIntOrNull()?.takeIf { it in 1..99 }
+                                            }
                                             "DATE", "YEAR" -> if (year == null) year = value.take(4).toIntOrNull()
                                             "LYRICS", "UNSYNCEDLYRICS", "SYNCEDLYRICS" -> if (lyrics == null && value.isNotBlank()) lyrics = value
                                             "MONA_ID", "MONAID" -> if (monaId == null && value.isNotBlank()) monaId = value
@@ -345,6 +359,7 @@ object AudioMetadataParser {
             album = album,
             albumArtist = albumArtist,
             trackNumber = trackNumber,
+            trackTotal = trackTotal,
             year = year,
             durationMs = durationMs,
             lyrics = lyrics,
@@ -394,6 +409,7 @@ object AudioMetadataParser {
         var album: String? = null
         var albumArtist: String? = null
         var trackNumber: Int? = null
+        var trackTotal: Int? = null
         var year: Int? = null
         var lyrics: String? = null
         var coverBytes: ByteArray? = null
@@ -416,7 +432,15 @@ object AudioMetadataParser {
                 "TPE1" -> artist = decodeId3TextFrame(tagData, pos, frameSize)
                 "TALB" -> album = decodeId3TextFrame(tagData, pos, frameSize)
                 "TPE2" -> albumArtist = decodeId3TextFrame(tagData, pos, frameSize)
-                "TRCK" -> trackNumber = decodeId3TextFrame(tagData, pos, frameSize)?.substringBefore('/')?.trim()?.toIntOrNull()
+                "TRCK" -> {
+                    val trckText = decodeId3TextFrame(tagData, pos, frameSize)
+                    if (trckText != null) {
+                        trackNumber = trckText.substringBefore('/').trim().toIntOrNull()
+                        if (trckText.contains('/')) {
+                            trackTotal = trckText.substringAfter('/').trim().toIntOrNull()?.takeIf { it in 1..99 }
+                        }
+                    }
+                }
                 "TYER", "TDRC" -> if (year == null) year = decodeId3TextFrame(tagData, pos, frameSize)?.take(4)?.toIntOrNull()
                 "USLT" -> if (lyrics == null) lyrics = decodeUsltFrame(tagData, pos, frameSize)
                 "SYLT" -> decodeSyltFrameToLrc(tagData, pos, frameSize)?.let { lyrics = it }
@@ -437,6 +461,7 @@ object AudioMetadataParser {
             album = album,
             albumArtist = albumArtist,
             trackNumber = trackNumber,
+            trackTotal = trackTotal,
             year = year,
             lyrics = lyrics,
             coverBytes = coverBytes,

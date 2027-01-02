@@ -1,5 +1,6 @@
 package com.example.ui.player
 
+import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -9,6 +10,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,11 +60,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import java.util.Locale
 import kotlin.math.abs
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -86,11 +92,25 @@ import com.example.ui.designsystem.CompactIconButton
 import com.example.ui.designsystem.GlassLevel
 import com.example.ui.designsystem.LiquidGlassSurface
 import com.example.ui.designsystem.LiquidInkButton
+import com.example.ui.designsystem.MonoCleanCover
 import com.example.ui.designsystem.MonoDropletScrubber
 import com.example.ui.designsystem.StudioCanvasBackground
 import com.example.ui.theme.LocalMonoGlass
 import com.example.ui.theme.MonoTimecodeStyle
 import com.example.ui.theme.OledBlack
+
+/**
+ * Returns the active synced lyric line index for [positionMs], or `-1` during instrumental
+ * intros before the first lyric line's timestamp (never forced to `0`).
+ */
+fun findActiveLyricLineIndex(
+    lrcLines: List<LrcLine>,
+    positionMs: Long,
+    lookaheadMs: Long = 150L,
+): Int {
+    if (lrcLines.isEmpty()) return -1
+    return lrcLines.indexOfLast { it.timeMs <= positionMs + lookaheadMs }
+}
 
 /**
  * Monochrome Optical Liquid Glass Lyrics preview card peeking at the bottom of the Fullscreen Player.
@@ -219,7 +239,7 @@ fun PlayerLyricsPreviewCard(
                             items = lrcLines,
                             key = { idx, line -> "${idx}_${line.timeMs}" },
                         ) { idx, line ->
-                            val isActive = idx == activeLineIndex
+                            val isActive = activeLineIndex >= 0 && idx == activeLineIndex
                             val lineAlpha by animateFloatAsState(
                                 targetValue = if (isActive) 1f else 0.42f,
                                 animationSpec = tween(
@@ -434,6 +454,9 @@ private fun LyricsEmptyActionButtons(
 @Composable
 fun PlayerAboutTrackCard(
     track: TrackEntity,
+    monochromeCovers: Boolean = false,
+    artistPhotoPaths: Map<String, String?> = emptyMap(),
+    onRequestArtistPhoto: (String) -> Unit = {},
     onGoToAlbum: () -> Unit,
     onGoToArtist: () -> Unit,
     onOpenArtistByName: (String) -> Unit = { onGoToArtist() },
@@ -443,11 +466,20 @@ fun PlayerAboutTrackCard(
     val cardShape = RoundedCornerShape(24.dp)
 
     val parsedArtists = remember(track.artist) { parseTrackArtists(track.artist) }
-    val releaseMeta = remember(track.year, track.trackNumber) {
-        buildList {
-            track.year?.takeIf { it > 0 }?.let { add(it.toString()) }
-            track.trackNumber?.takeIf { it > 0 }?.let { add("Track #$it") }
-        }.joinToString(" · ")
+    val displayArtists = remember(parsedArtists, track.artist) {
+        if (parsedArtists.isNotEmpty()) parsedArtists
+        else listOf(track.artist.ifBlank { "Unknown Artist" })
+    }
+    LaunchedEffect(displayArtists) {
+        displayArtists.forEach { artistName ->
+            if (!artistName.equals("Unknown Artist", ignoreCase = true)) {
+                onRequestArtistPhoto(artistName)
+            }
+        }
+    }
+
+    val folderLabel = remember(track.folderName) {
+        track.folderName.trim().ifBlank { "Music" }
     }
 
     LiquidGlassSurface(
@@ -473,96 +505,118 @@ fun PlayerAboutTrackCard(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            AboutTrackRow(
-                label = stringResource(R.string.player_about_album),
-                value = track.album.ifBlank { "Unknown Album" },
-                clickable = true,
-                onClick = onGoToAlbum,
-                testTag = "about_track_album_row",
-            )
+            // Album row with 22.dp circular cover + name + '>'
+            Row(
+                modifier = Modifier
+                    .testTag("about_track_album_row")
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button, onClick = onGoToAlbum)
+                    .padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.player_about_album),
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                    color = glass.textMuted,
+                    modifier = Modifier.width(86.dp),
+                )
+                MonoCleanCover(
+                    coverPath = track.coverPath,
+                    contentDescription = track.album.ifBlank { track.title },
+                    monochrome = monochromeCovers,
+                    modifier = Modifier.size(22.dp),
+                    cornerRadius = 11.dp,
+                    borderWidth = 0.5.dp,
+                    placeholderIconSize = 12.dp,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = track.album.ifBlank { "Unknown Album" },
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.5.sp),
+                    fontWeight = FontWeight.SemiBold,
+                    color = glass.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = glass.textMuted,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+
             HorizontalDivider(color = glass.divider)
 
-            if (parsedArtists.size <= 1) {
-                val singleArtist = parsedArtists.firstOrNull() ?: track.artist.ifBlank { "Unknown Artist" }
-                AboutTrackRow(
-                    label = stringResource(R.string.player_about_artist),
-                    value = singleArtist,
-                    clickable = true,
-                    onClick = { onOpenArtistByName(singleArtist) },
-                    testTag = "about_track_artist_row",
+            // Artists block: clean FlowRow of [22.dp circular avatar] Name, with press-fade (no pills/chevrons)
+            Column(
+                modifier = Modifier
+                    .testTag("about_track_artists_section")
+                    .fillMaxWidth()
+                    .padding(vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = stringResource(
+                        if (displayArtists.size > 1) R.string.player_about_artists else R.string.player_about_artist,
+                    ),
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                    color = glass.textMuted,
                 )
-            } else {
-                Column(
-                    modifier = Modifier
-                        .testTag("about_track_artists_section")
-                        .fillMaxWidth()
-                        .padding(vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(
-                        text = stringResource(R.string.player_about_artists),
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
-                        color = glass.textMuted,
-                    )
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        val chipBg = if (glass.isOledDark) {
-                            Color.White.copy(alpha = 0.09f)
-                        } else {
-                            Color.Black.copy(alpha = 0.055f)
-                        }
-                        parsedArtists.forEachIndexed { idx, artistName ->
-                            Row(
-                                modifier = Modifier
-                                    .testTag("about_track_artist_pill_$idx")
-                                    .minimumInteractiveComponentSize()
-                                    .heightIn(min = 38.dp)
-                                    .clip(CircleShape)
-                                    .background(chipBg)
-                                    .border(1.dp, glass.glassBorderBase, CircleShape)
-                                    .clickable(role = Role.Button) { onOpenArtistByName(artistName) }
-                                    .padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Text(
-                                    text = artistName,
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp),
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = glass.textPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+                    displayArtists.forEachIndexed { idx, artistName ->
+                        val artistPhoto = artistPhotoPaths[artistName.lowercase(Locale.ROOT)]
+                        val interaction = remember(artistName) { MutableInteractionSource() }
+                        val pressed by interaction.collectIsPressedAsState()
+                        val itemAlpha by animateFloatAsState(
+                            targetValue = if (pressed) 0.6f else 1f,
+                            animationSpec = tween(durationMillis = 120),
+                            label = "aboutArtistPressAlpha",
+                        )
+                        val labelWithComma = if (idx < displayArtists.lastIndex) "$artistName," else artistName
+
+                        Row(
+                            modifier = Modifier
+                                .testTag("about_track_artist_item_$idx")
+                                .alpha(itemAlpha)
+                                .clickable(
+                                    interactionSource = interaction,
+                                    indication = null,
+                                    role = Role.Button,
+                                    onClickLabel = artistName,
+                                    onClick = { onOpenArtistByName(artistName) },
                                 )
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                                    contentDescription = null,
-                                    tint = glass.textMuted,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            AboutTrackMiniArtistAvatar(
+                                artistName = artistName,
+                                photoPath = artistPhoto,
+                                monochrome = monochromeCovers,
+                            )
+                            Text(
+                                text = labelWithComma,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.5.sp),
+                                fontWeight = FontWeight.SemiBold,
+                                color = glass.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                 }
             }
 
-            if (releaseMeta.isNotEmpty()) {
-                HorizontalDivider(color = glass.divider)
-                AboutTrackRow(
-                    label = stringResource(R.string.player_about_year_track),
-                    value = releaseMeta,
-                    clickable = false,
-                    onClick = {},
-                    testTag = "about_track_release_row",
-                )
-            }
-
             HorizontalDivider(color = glass.divider)
             AboutTrackRow(
-                label = stringResource(R.string.player_about_source),
-                value = track.folderName.ifBlank { "Local Files" },
+                label = stringResource(R.string.player_about_folder),
+                value = folderLabel,
                 clickable = false,
                 onClick = {},
                 testTag = "about_track_folder_row",
@@ -575,6 +629,51 @@ fun PlayerAboutTrackCard(
                 clickable = false,
                 onClick = {},
                 testTag = "about_track_audio_row",
+            )
+        }
+    }
+}
+
+@Composable
+private fun AboutTrackMiniArtistAvatar(
+    artistName: String,
+    photoPath: String?,
+    monochrome: Boolean,
+) {
+    val glass = LocalMonoGlass.current
+    if (!photoPath.isNullOrBlank()) {
+        MonoCleanCover(
+            coverPath = photoPath,
+            contentDescription = artistName,
+            monochrome = monochrome,
+            modifier = Modifier.size(22.dp),
+            cornerRadius = 11.dp,
+            borderWidth = 0.5.dp,
+            placeholderIconSize = 12.dp,
+        )
+    } else {
+        val monogram = artistName.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .clip(CircleShape)
+                .background(
+                    if (glass.isOledDark) Color.White.copy(alpha = 0.14f)
+                    else Color.Black.copy(alpha = 0.08f),
+                )
+                .border(
+                    width = 0.5.dp,
+                    color = glass.glassBorderBase,
+                    shape = CircleShape,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = monogram,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                fontWeight = FontWeight.Bold,
+                color = glass.textPrimary,
+                maxLines = 1,
             )
         }
     }
@@ -642,6 +741,7 @@ fun FullscreenLyricsOverlay(
     onSeekToMs: (Long) -> Unit,
     onRetryLyrics: () -> Unit = {},
     onImportLrc: () -> Unit = {},
+    onShareTrack: ((TrackEntity) -> Unit)? = null,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -650,6 +750,7 @@ fun FullscreenLyricsOverlay(
     val track = playbackState.currentTrack ?: return
     val glass = LocalMonoGlass.current
     val context = LocalContext.current
+    val view = LocalView.current
     var previewFraction by remember(track.id) { mutableStateOf<Float?>(null) }
 
     val rawSynced = lyricsEntity?.syncedLrc ?: track.embeddedLyrics
@@ -657,8 +758,7 @@ fun FullscreenLyricsOverlay(
     val plainText = lyricsEntity?.plainLyrics ?: track.embeddedLyrics?.takeIf { lrcLines.isEmpty() }
 
     val activeLineIndex = remember(lrcLines, playbackState.positionMs) {
-        if (lrcLines.isEmpty()) -1
-        else lrcLines.indexOfLast { it.timeMs <= playbackState.positionMs + 150L }.coerceAtLeast(0)
+        findActiveLyricLineIndex(lrcLines, playbackState.positionMs)
     }
 
     val listState = rememberLazyListState()
@@ -822,7 +922,7 @@ fun FullscreenLyricsOverlay(
                                 items = lrcLines,
                                 key = { index, line -> "${index}_${line.timeMs}" },
                             ) { index, line ->
-                                val isActive = index == activeLineIndex
+                                val isActive = activeLineIndex >= 0 && index == activeLineIndex
                                 val lineAlpha by animateFloatAsState(
                                     targetValue = if (isActive) 1f else 0.42f,
                                     animationSpec = tween(
@@ -965,6 +1065,7 @@ fun FullscreenLyricsOverlay(
                         onSeekToFraction(fraction)
                     },
                     enabled = playbackState.durationMs > 0L,
+                    trackKey = track.id,
                     testTag = "fullscreen_lyrics_scrubber",
                 )
 
@@ -996,7 +1097,10 @@ fun FullscreenLyricsOverlay(
                     Spacer(modifier = Modifier.size(48.dp))
 
                     LiquidInkButton(
-                        onClick = onTogglePlayPause,
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            onTogglePlayPause()
+                        },
                         modifier = Modifier.size(64.dp),
                         minHeight = 64.dp,
                         horizontalPadding = 0.dp,
@@ -1012,7 +1116,13 @@ fun FullscreenLyricsOverlay(
                     }
 
                     CompactIconButton(
-                        onClick = { shareTrackIntent(context, track) },
+                        onClick = {
+                            if (onShareTrack != null) {
+                                onShareTrack(track)
+                            } else {
+                                shareTrackIntent(context, track)
+                            }
+                        },
                         contentDescription = stringResource(R.string.action_share),
                         testTag = "fullscreen_lyrics_share",
                     ) {

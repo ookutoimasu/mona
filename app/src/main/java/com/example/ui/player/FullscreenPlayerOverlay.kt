@@ -1,9 +1,11 @@
 package com.example.ui.player
 
+import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -66,15 +68,20 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -120,10 +127,12 @@ fun FullscreenPlayerOverlay(
     monochromeCovers: Boolean,
     vinylMode: Boolean = false,
     jamListenerCount: Int = 0,
+    artistPhotoPaths: Map<String, String?> = emptyMap(),
+    onRequestArtistPhoto: (String) -> Unit = {},
     onOpenJam: () -> Unit = {},
     onCollapse: () -> Unit,
     onTogglePlayPause: () -> Unit,
-    onSkipPrevious: () -> Unit,
+    onSkipPrevious: (forcePrevious: Boolean) -> Unit,
     onSkipNext: () -> Unit,
     onSeekToFraction: (Float) -> Unit,
     onSeekToMs: (Long) -> Unit,
@@ -131,6 +140,7 @@ fun FullscreenPlayerOverlay(
     onCycleRepeat: () -> Unit,
     onToggleFavorite: (TrackEntity) -> Unit,
     onOpenTrackContextSheet: (TrackEntity) -> Unit,
+    onShareTrack: ((TrackEntity) -> Unit)? = null,
     onGoToAlbum: (TrackEntity) -> Unit,
     onGoToArtist: (TrackEntity) -> Unit,
     onOpenArtistByName: (String) -> Unit,
@@ -146,8 +156,21 @@ fun FullscreenPlayerOverlay(
     val track = playbackState.currentTrack ?: return
     val glass = LocalMonoGlass.current
     val context = LocalContext.current
+    val view = LocalView.current
     val playerHazeState = rememberHazeState()
     val scrollState = rememberScrollState()
+
+    val togglePlayPauseWithHaptic: () -> Unit = {
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        onTogglePlayPause()
+    }
+
+    val density = LocalDensity.current
+    val swipeThresholdPx = with(density) { 44.dp.toPx() }
+    val swipeFlingVelocityPx = with(density) { 420.dp.toPx() }
+    val currentOnSkipNext by rememberUpdatedState(onSkipNext)
+    val currentOnSkipPrevious by rememberUpdatedState(onSkipPrevious)
+    val pauseEasing = remember { CubicBezierEasing(0.22f, 1f, 0.36f, 1f) }
 
     var previewFraction by remember(track.id) { mutableStateOf<Float?>(null) }
     var dragDownAccumulator by remember { mutableFloatStateOf(0f) }
@@ -160,22 +183,27 @@ fun FullscreenPlayerOverlay(
         animationSpec = GlassPressSpring,
         label = "coverSwipeDrag",
     )
+    // Smooth zero-bounce artwork motion (1.0f <-> 0.95f)
     val playStateScale by animateFloatAsState(
-        targetValue = if (playbackState.isPlaying) 1f else 0.96f,
-        animationSpec = spring(dampingRatio = 0.78f, stiffness = 360f),
+        targetValue = if (playbackState.isPlaying) 1f else 0.95f,
+        animationSpec = if (!playbackState.isPlaying) {
+            tween(durationMillis = 330, easing = pauseEasing)
+        } else {
+            tween(durationMillis = 340, easing = pauseEasing)
+        },
         label = "coverPlayScale",
     )
 
     val shownPositionMs = previewFraction?.let { (playbackState.durationMs * it).toLong() }
         ?: playbackState.positionMs
 
-    val rawSynced = lyricsEntity?.syncedLrc ?: track.embeddedLyrics
-    val lrcLines = remember(rawSynced) { parseLrcLines(rawSynced) }
-    val plainLyrics = lyricsEntity?.plainLyrics ?: track.embeddedLyrics?.takeIf { lrcLines.isEmpty() }
+    val matchedLyrics = lyricsEntity?.takeIf { it.trackId == track.id }
+    val rawSynced = matchedLyrics?.syncedLrc ?: track.embeddedLyrics
+    val lrcLines = remember(track.id, rawSynced) { parseLrcLines(rawSynced) }
+    val plainLyrics = matchedLyrics?.plainLyrics ?: track.embeddedLyrics?.takeIf { lrcLines.isEmpty() }
 
-    val activeLineIndex = remember(lrcLines, playbackState.positionMs) {
-        if (lrcLines.isEmpty()) -1
-        else lrcLines.indexOfLast { it.timeMs <= playbackState.positionMs + 150L }.coerceAtLeast(0)
+    val activeLineIndex = remember(track.id, lrcLines, playbackState.positionMs) {
+        findActiveLyricLineIndex(lrcLines, playbackState.positionMs)
     }
     val liveLyricLine = if (activeLineIndex >= 0) lrcLines.getOrNull(activeLineIndex)?.text else null
 
@@ -363,20 +391,30 @@ fun FullscreenPlayerOverlay(
                             .fillMaxWidth()
                             .widthIn(max = coverMaxSize)
                             .aspectRatio(1f)
-                            .pointerInput(track.id) {
+                            .pointerInput(Unit) {
+                                val velocityTracker = VelocityTracker()
                                 detectHorizontalDragGestures(
-                                    onHorizontalDrag = { _, dragAmount ->
+                                    onDragStart = {
+                                        velocityTracker.resetTracking()
+                                    },
+                                    onHorizontalDrag = { change, dragAmount ->
+                                        velocityTracker.addPosition(change.uptimeMillis, change.position)
                                         coverDragOffset += dragAmount * 0.55f
                                     },
                                     onDragEnd = {
+                                        val velocityX = velocityTracker.calculateVelocity().x
                                         when {
-                                            coverDragOffset < -52f -> {
+                                            coverDragOffset < -swipeThresholdPx ||
+                                                (velocityX < -swipeFlingVelocityPx && coverDragOffset < -12f) -> {
+                                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                                 transitionDirection = 1
-                                                onSkipNext()
+                                                currentOnSkipNext()
                                             }
-                                            coverDragOffset > 52f -> {
+                                            coverDragOffset > swipeThresholdPx ||
+                                                (velocityX > swipeFlingVelocityPx && coverDragOffset > 12f) -> {
+                                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                                 transitionDirection = -1
-                                                onSkipPrevious()
+                                                currentOnSkipPrevious(true)
                                             }
                                         }
                                         coverDragOffset = 0f
@@ -387,7 +425,7 @@ fun FullscreenPlayerOverlay(
                             .pointerInput(vinylMode) {
                                 if (vinylMode) {
                                     detectTapGestures(
-                                        onTap = { onTogglePlayPause() },
+                                        onTap = { togglePlayPauseWithHaptic() },
                                     )
                                 }
                             },
@@ -410,6 +448,8 @@ fun FullscreenPlayerOverlay(
                                         .fillMaxSize()
                                         .graphicsLayer {
                                             translationX = animatedCoverDrag
+                                            scaleX = playStateScale
+                                            scaleY = playStateScale
                                             rotationZ = (animatedCoverDrag / 120f) * 1.4f
                                         },
                                 )
@@ -460,37 +500,77 @@ fun FullscreenPlayerOverlay(
                         }
                     }
 
-                    // 3. Live synced single lyric line right below cover (hidden cleanly when no synced lyrics)
-                    if (!liveLyricLine.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        AnimatedContent(
-                            targetState = liveLyricLine,
-                            transitionSpec = {
-                                (fadeIn(tween(240)) + slideInVertically(tween(240)) { it / 5 })
-                                    .togetherWith(fadeOut(tween(180)) + slideOutVertically(tween(180)) { -it / 5 })
-                            },
+                    // 3. Fixed-height live synced lyric slot (hidden during intro, smooth 420ms glide on line change)
+                    if (lrcLines.isNotEmpty()) {
+                        val lyricEasing = remember { CubicBezierEasing(0.22f, 1f, 0.36f, 1f) }
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Box(
                             modifier = Modifier
                                 .testTag("player_live_lyric_line")
                                 .fillMaxWidth()
                                 .padding(horizontal = 24.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable(onClick = onOpenFullscreenLyrics)
-                                .padding(vertical = 2.dp),
-                            label = "liveLyricLine",
-                        ) { line ->
-                            Text(
-                                text = line,
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    fontSize = 15.5.sp,
-                                    lineHeight = 20.sp,
+                                .height(44.dp)
+                                .clipToBounds()
+                                .then(
+                                    if (!liveLyricLine.isNullOrBlank()) {
+                                        Modifier
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .clickable(onClick = onOpenFullscreenLyrics)
+                                    } else {
+                                        Modifier
+                                    },
                                 ),
-                                fontWeight = FontWeight.Bold,
-                                color = glass.textPrimary,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            AnimatedContent(
+                                targetState = liveLyricLine,
+                                transitionSpec = {
+                                    val enter = slideInVertically(
+                                        animationSpec = tween(durationMillis = 420, easing = lyricEasing),
+                                        initialOffsetY = { (it * 0.65f).toInt() },
+                                    ) + fadeIn(
+                                        animationSpec = tween(durationMillis = 420, easing = lyricEasing),
+                                    ) + scaleIn(
+                                        animationSpec = tween(durationMillis = 420, easing = lyricEasing),
+                                        initialScale = 0.96f,
+                                    )
+                                    val exit = slideOutVertically(
+                                        animationSpec = tween(durationMillis = 360, easing = lyricEasing),
+                                        targetOffsetY = { -(it * 0.65f).toInt() },
+                                    ) + fadeOut(
+                                        animationSpec = tween(durationMillis = 300, easing = lyricEasing),
+                                    ) + scaleOut(
+                                        animationSpec = tween(durationMillis = 360, easing = lyricEasing),
+                                        targetScale = 0.96f,
+                                    )
+                                    (enter togetherWith exit).using(SizeTransform(clip = true))
+                                },
+                                modifier = Modifier.fillMaxSize(),
+                                label = "liveLyricLine",
+                            ) { line ->
+                                if (line.isNullOrBlank()) {
+                                    Box(modifier = Modifier.fillMaxSize())
+                                } else {
+                                    Box(
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentAlignment = Alignment.CenterStart,
+                                    ) {
+                                        Text(
+                                            text = line,
+                                            style = MaterialTheme.typography.titleSmall.copy(
+                                                fontSize = 15.5.sp,
+                                                lineHeight = 20.sp,
+                                            ),
+                                            fontWeight = FontWeight.Bold,
+                                            color = glass.textPrimary,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
                         }
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                     } else {
                         Spacer(modifier = Modifier.height(22.dp))
                     }
@@ -619,6 +699,7 @@ fun FullscreenPlayerOverlay(
                                 onSeekToFraction(fraction)
                             },
                             enabled = playbackState.durationMs > 0L,
+                            trackKey = track.id,
                         )
 
                         Row(
@@ -678,7 +759,7 @@ fun FullscreenPlayerOverlay(
                         CompactIconButton(
                             onClick = {
                                 transitionDirection = -1
-                                onSkipPrevious()
+                                onSkipPrevious(false)
                             },
                             contentDescription = stringResource(R.string.action_prev_track),
                             testTag = "player_prev_button",
@@ -692,7 +773,7 @@ fun FullscreenPlayerOverlay(
                         }
 
                         LiquidInkButton(
-                            onClick = onTogglePlayPause,
+                            onClick = togglePlayPauseWithHaptic,
                             modifier = Modifier.size(68.dp),
                             minHeight = 68.dp,
                             horizontalPadding = 0.dp,
@@ -806,7 +887,13 @@ fun FullscreenPlayerOverlay(
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             CompactIconButton(
-                                onClick = { shareTrackIntent(context, track) },
+                                onClick = {
+                                    if (onShareTrack != null) {
+                                        onShareTrack(track)
+                                    } else {
+                                        shareTrackIntent(context, track)
+                                    }
+                                },
                                 contentDescription = stringResource(R.string.action_share),
                                 testTag = "player_share_button",
                             ) {
@@ -853,6 +940,9 @@ fun FullscreenPlayerOverlay(
                     // 9. Monochrome Glass "About this track" Card on scroll
                     PlayerAboutTrackCard(
                         track = track,
+                        monochromeCovers = monochromeCovers,
+                        artistPhotoPaths = artistPhotoPaths,
+                        onRequestArtistPhoto = onRequestArtistPhoto,
                         onGoToAlbum = { onGoToAlbum(track) },
                         onGoToArtist = { onGoToArtist(track) },
                         onOpenArtistByName = onOpenArtistByName,

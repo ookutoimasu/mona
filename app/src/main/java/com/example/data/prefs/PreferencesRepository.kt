@@ -27,9 +27,11 @@ enum class LibrarySortOption(val code: Int) {
 data class UserPreferences(
     val isOledDark: Boolean = false,
     val monochromeCovers: Boolean = false,
+    val showIncompleteAlbums: Boolean = false,
     val vinylMode: Boolean = false,
     val offlineOnly: Boolean = false,
     val smoothFadeEnabled: Boolean = true,
+    val restartTrackOnPrevious: Boolean = false,
     val crossfadeSeconds: Int = 0, // 0, 1, 2, 3, 5
     val libraryGridView: Boolean = false,
     val librarySort: LibrarySortOption = LibrarySortOption.RECENTLY_ADDED,
@@ -43,7 +45,7 @@ data class UserPreferences(
     val likedSongsPinned: Boolean = true,
     val likedSongsUpdatedAt: Long = 0L,
     val autoFetchLyrics: Boolean = true,
-    val syncLyricsToDrive: Boolean = true,
+    val syncLyricsToDrive: Boolean = false,
     val driveOAuthClientId: String = "",
     val driveRootFolderId: String = "",
     val driveRootFolderName: String = "Music",
@@ -52,6 +54,11 @@ data class UserPreferences(
     val driveAccountPhotoUrl: String = "",
     val driveLastSyncAt: Long = 0L,
     val driveConnected: Boolean = false,
+    val driveChangesPageToken: String = "",
+    val driveChangesTokenRootId: String = "",
+    val driveAppLibraryModifiedTime: String = "",
+    val driveAppArtistsModifiedTime: String = "",
+    val driveAppPlaylistsFingerprint: String = "",
     val monaConnectDeviceId: String = "",
     val monaConnectDeviceName: String = "",
     val monaConnectEnabled: Boolean = true,
@@ -60,15 +67,18 @@ data class UserPreferences(
     val githubReleasesRepo: String = "",
     val autoCheckUpdates: Boolean = true,
     val lastUpdateCheckAt: Long = 0L,
+    val appLanguageTag: String = "",
 )
 
 class PreferencesRepository(private val context: Context) {
     private object Keys {
         val IS_OLED_DARK = booleanPreferencesKey("is_oled_dark")
         val MONOCHROME_COVERS = booleanPreferencesKey("monochrome_covers")
+        val SHOW_INCOMPLETE_ALBUMS = booleanPreferencesKey("show_incomplete_albums")
         val VINYL_MODE = booleanPreferencesKey("vinyl_mode")
         val OFFLINE_ONLY = booleanPreferencesKey("offline_only")
         val SMOOTH_FADE = booleanPreferencesKey("smooth_fade_enabled")
+        val RESTART_TRACK_ON_PREVIOUS = booleanPreferencesKey("restart_track_on_previous")
         val CROSSFADE_SECONDS = intPreferencesKey("crossfade_seconds")
         val LIBRARY_GRID_VIEW = booleanPreferencesKey("library_grid_view")
         val LIBRARY_SORT = intPreferencesKey("library_sort")
@@ -91,6 +101,11 @@ class PreferencesRepository(private val context: Context) {
         val DRIVE_ACCOUNT_PHOTO_URL = stringPreferencesKey("drive_account_photo_url")
         val DRIVE_LAST_SYNC_AT = longPreferencesKey("drive_last_sync_at")
         val DRIVE_CONNECTED = booleanPreferencesKey("drive_connected")
+        val DRIVE_CHANGES_PAGE_TOKEN = stringPreferencesKey("drive_changes_page_token")
+        val DRIVE_CHANGES_TOKEN_ROOT_ID = stringPreferencesKey("drive_changes_token_root_id")
+        val DRIVE_APP_LIBRARY_MOD_TIME = stringPreferencesKey("drive_app_library_mod_time")
+        val DRIVE_APP_ARTISTS_MOD_TIME = stringPreferencesKey("drive_app_artists_mod_time")
+        val DRIVE_APP_PLAYLISTS_FINGERPRINT = stringPreferencesKey("drive_app_playlists_fingerprint")
         val CONNECT_DEVICE_ID = stringPreferencesKey("connect_device_id")
         val CONNECT_DEVICE_NAME = stringPreferencesKey("connect_device_name")
         val CONNECT_ENABLED = booleanPreferencesKey("connect_enabled")
@@ -99,6 +114,7 @@ class PreferencesRepository(private val context: Context) {
         val GITHUB_RELEASES_REPO = stringPreferencesKey("github_releases_repo")
         val AUTO_CHECK_UPDATES = booleanPreferencesKey("auto_check_updates")
         val LAST_UPDATE_CHECK_AT = longPreferencesKey("last_update_check_at")
+        val APP_LANGUAGE_TAG = stringPreferencesKey("app_language_tag")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.monoDataStore.data.map { prefs ->
@@ -121,9 +137,11 @@ class PreferencesRepository(private val context: Context) {
         UserPreferences(
             isOledDark = prefs[Keys.IS_OLED_DARK] ?: false,
             monochromeCovers = prefs[Keys.MONOCHROME_COVERS] ?: false,
+            showIncompleteAlbums = prefs[Keys.SHOW_INCOMPLETE_ALBUMS] ?: false,
             vinylMode = prefs[Keys.VINYL_MODE] ?: false,
             offlineOnly = prefs[Keys.OFFLINE_ONLY] ?: false,
             smoothFadeEnabled = prefs[Keys.SMOOTH_FADE] ?: true,
+            restartTrackOnPrevious = prefs[Keys.RESTART_TRACK_ON_PREVIOUS] ?: false,
             crossfadeSeconds = prefs[Keys.CROSSFADE_SECONDS] ?: 0,
             libraryGridView = prefs[Keys.LIBRARY_GRID_VIEW] ?: false,
             librarySort = LibrarySortOption.fromCode(prefs[Keys.LIBRARY_SORT] ?: LibrarySortOption.RECENTLY_ADDED.code),
@@ -137,7 +155,7 @@ class PreferencesRepository(private val context: Context) {
             likedSongsPinned = prefs[Keys.LIKED_SONGS_PINNED] ?: true,
             likedSongsUpdatedAt = prefs[Keys.LIKED_SONGS_UPDATED_AT] ?: 0L,
             autoFetchLyrics = prefs[Keys.AUTO_FETCH_LYRICS] ?: true,
-            syncLyricsToDrive = prefs[Keys.SYNC_LYRICS_TO_DRIVE] ?: true,
+            syncLyricsToDrive = prefs[Keys.SYNC_LYRICS_TO_DRIVE] ?: false,
             driveOAuthClientId = prefs[Keys.DRIVE_OAUTH_CLIENT_ID].orEmpty(),
             driveRootFolderId = prefs[Keys.DRIVE_ROOT_FOLDER_ID].orEmpty(),
             driveRootFolderName = prefs[Keys.DRIVE_ROOT_FOLDER_NAME]?.takeIf { it.isNotBlank() } ?: "Music",
@@ -146,6 +164,11 @@ class PreferencesRepository(private val context: Context) {
             driveAccountPhotoUrl = prefs[Keys.DRIVE_ACCOUNT_PHOTO_URL].orEmpty(),
             driveLastSyncAt = prefs[Keys.DRIVE_LAST_SYNC_AT] ?: 0L,
             driveConnected = prefs[Keys.DRIVE_CONNECTED] ?: false,
+            driveChangesPageToken = prefs[Keys.DRIVE_CHANGES_PAGE_TOKEN].orEmpty(),
+            driveChangesTokenRootId = prefs[Keys.DRIVE_CHANGES_TOKEN_ROOT_ID].orEmpty(),
+            driveAppLibraryModifiedTime = prefs[Keys.DRIVE_APP_LIBRARY_MOD_TIME].orEmpty(),
+            driveAppArtistsModifiedTime = prefs[Keys.DRIVE_APP_ARTISTS_MOD_TIME].orEmpty(),
+            driveAppPlaylistsFingerprint = prefs[Keys.DRIVE_APP_PLAYLISTS_FINGERPRINT].orEmpty(),
             monaConnectDeviceId = prefs[Keys.CONNECT_DEVICE_ID].orEmpty(),
             monaConnectDeviceName = prefs[Keys.CONNECT_DEVICE_NAME].orEmpty(),
             monaConnectEnabled = prefs[Keys.CONNECT_ENABLED] ?: true,
@@ -154,6 +177,7 @@ class PreferencesRepository(private val context: Context) {
             githubReleasesRepo = prefs[Keys.GITHUB_RELEASES_REPO].orEmpty(),
             autoCheckUpdates = prefs[Keys.AUTO_CHECK_UPDATES] ?: true,
             lastUpdateCheckAt = prefs[Keys.LAST_UPDATE_CHECK_AT] ?: 0L,
+            appLanguageTag = prefs[Keys.APP_LANGUAGE_TAG].orEmpty(),
         )
     }
 
@@ -163,6 +187,10 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setMonochromeCovers(enabled: Boolean) {
         context.monoDataStore.edit { it[Keys.MONOCHROME_COVERS] = enabled }
+    }
+
+    suspend fun setShowIncompleteAlbums(enabled: Boolean) {
+        context.monoDataStore.edit { it[Keys.SHOW_INCOMPLETE_ALBUMS] = enabled }
     }
 
     suspend fun setVinylMode(enabled: Boolean) {
@@ -175,6 +203,10 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setSmoothFadeEnabled(enabled: Boolean) {
         context.monoDataStore.edit { it[Keys.SMOOTH_FADE] = enabled }
+    }
+
+    suspend fun setRestartTrackOnPrevious(enabled: Boolean) {
+        context.monoDataStore.edit { it[Keys.RESTART_TRACK_ON_PREVIOUS] = enabled }
     }
 
     suspend fun setCrossfadeSeconds(seconds: Int) {
@@ -233,7 +265,7 @@ class PreferencesRepository(private val context: Context) {
         }
     }
 
-    suspend fun togglePinnedAlbum(albumName: String): Boolean {
+    suspend fun togglePinnedAlbum(albumKey: String, legacyAlbumName: String? = null): Boolean {
         var nowPinned = false
         context.monoDataStore.edit { prefs ->
             val current = prefs[Keys.PINNED_ALBUMS]
@@ -241,11 +273,14 @@ class PreferencesRepository(private val context: Context) {
                 ?.filter { it.isNotBlank() }
                 ?.toMutableSet()
                 ?: mutableSetOf()
-            nowPinned = if (current.contains(albumName)) {
-                current.remove(albumName)
+            val hasComposite = current.contains(albumKey)
+            val hasLegacy = !legacyAlbumName.isNullOrBlank() && current.contains(legacyAlbumName)
+            nowPinned = if (hasComposite || hasLegacy) {
+                current.remove(albumKey)
+                if (!legacyAlbumName.isNullOrBlank()) current.remove(legacyAlbumName)
                 false
             } else {
-                current.add(albumName)
+                current.add(albumKey)
                 true
             }
             prefs[Keys.PINNED_ALBUMS] = current.joinToString("\u001F")
@@ -304,9 +339,18 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun setDriveRootFolder(folderId: String, folderName: String) {
+        val cleanId = folderId.trim()
         context.monoDataStore.edit { prefs ->
-            prefs[Keys.DRIVE_ROOT_FOLDER_ID] = folderId.trim()
+            val previousId = prefs[Keys.DRIVE_ROOT_FOLDER_ID].orEmpty()
+            prefs[Keys.DRIVE_ROOT_FOLDER_ID] = cleanId
             prefs[Keys.DRIVE_ROOT_FOLDER_NAME] = folderName.trim().ifBlank { "Music" }
+            if (previousId != cleanId) {
+                prefs[Keys.DRIVE_CHANGES_PAGE_TOKEN] = ""
+                prefs[Keys.DRIVE_CHANGES_TOKEN_ROOT_ID] = ""
+                prefs[Keys.DRIVE_APP_LIBRARY_MOD_TIME] = ""
+                prefs[Keys.DRIVE_APP_ARTISTS_MOD_TIME] = ""
+                prefs[Keys.DRIVE_APP_PLAYLISTS_FINGERPRINT] = ""
+            }
         }
     }
 
@@ -317,15 +361,52 @@ class PreferencesRepository(private val context: Context) {
         photoUrl: String = "",
     ) {
         context.monoDataStore.edit { prefs ->
+            val previousEmail = prefs[Keys.DRIVE_ACCOUNT_EMAIL].orEmpty()
             prefs[Keys.DRIVE_CONNECTED] = connected
             prefs[Keys.DRIVE_ACCOUNT_NAME] = name
             prefs[Keys.DRIVE_ACCOUNT_EMAIL] = email
             prefs[Keys.DRIVE_ACCOUNT_PHOTO_URL] = photoUrl
+            if (previousEmail.isNotBlank() && !previousEmail.equals(email, ignoreCase = true)) {
+                prefs[Keys.DRIVE_CHANGES_PAGE_TOKEN] = ""
+                prefs[Keys.DRIVE_CHANGES_TOKEN_ROOT_ID] = ""
+                prefs[Keys.DRIVE_APP_LIBRARY_MOD_TIME] = ""
+                prefs[Keys.DRIVE_APP_ARTISTS_MOD_TIME] = ""
+                prefs[Keys.DRIVE_APP_PLAYLISTS_FINGERPRINT] = ""
+            }
         }
     }
 
     suspend fun setDriveLastSyncAt(timestampMs: Long) {
         context.monoDataStore.edit { it[Keys.DRIVE_LAST_SYNC_AT] = timestampMs }
+    }
+
+    suspend fun setDriveChangesToken(pageToken: String, rootFolderId: String) {
+        context.monoDataStore.edit { prefs ->
+            prefs[Keys.DRIVE_CHANGES_PAGE_TOKEN] = pageToken.trim()
+            prefs[Keys.DRIVE_CHANGES_TOKEN_ROOT_ID] = rootFolderId.trim()
+        }
+    }
+
+    suspend fun clearDriveChangesToken() {
+        context.monoDataStore.edit { prefs ->
+            prefs[Keys.DRIVE_CHANGES_PAGE_TOKEN] = ""
+            prefs[Keys.DRIVE_CHANGES_TOKEN_ROOT_ID] = ""
+            prefs[Keys.DRIVE_APP_LIBRARY_MOD_TIME] = ""
+            prefs[Keys.DRIVE_APP_ARTISTS_MOD_TIME] = ""
+            prefs[Keys.DRIVE_APP_PLAYLISTS_FINGERPRINT] = ""
+        }
+    }
+
+    suspend fun setDriveAppCacheMeta(
+        libraryModifiedTime: String,
+        artistsModifiedTime: String,
+        playlistsFingerprint: String,
+    ) {
+        context.monoDataStore.edit { prefs ->
+            prefs[Keys.DRIVE_APP_LIBRARY_MOD_TIME] = libraryModifiedTime
+            prefs[Keys.DRIVE_APP_ARTISTS_MOD_TIME] = artistsModifiedTime
+            prefs[Keys.DRIVE_APP_PLAYLISTS_FINGERPRINT] = playlistsFingerprint
+        }
     }
 
     suspend fun setPinnedSets(albums: Set<String>, folders: Set<String>) {
@@ -343,6 +424,11 @@ class PreferencesRepository(private val context: Context) {
             prefs[Keys.DRIVE_ACCOUNT_PHOTO_URL] = ""
             prefs[Keys.DRIVE_ROOT_FOLDER_ID] = ""
             prefs[Keys.DRIVE_LAST_SYNC_AT] = 0L
+            prefs[Keys.DRIVE_CHANGES_PAGE_TOKEN] = ""
+            prefs[Keys.DRIVE_CHANGES_TOKEN_ROOT_ID] = ""
+            prefs[Keys.DRIVE_APP_LIBRARY_MOD_TIME] = ""
+            prefs[Keys.DRIVE_APP_ARTISTS_MOD_TIME] = ""
+            prefs[Keys.DRIVE_APP_PLAYLISTS_FINGERPRINT] = ""
         }
     }
 
@@ -388,5 +474,9 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setLastUpdateCheckAt(timestampMs: Long) {
         context.monoDataStore.edit { it[Keys.LAST_UPDATE_CHECK_AT] = timestampMs }
+    }
+
+    suspend fun setAppLanguageTag(tag: String) {
+        context.monoDataStore.edit { it[Keys.APP_LANGUAGE_TAG] = tag.trim() }
     }
 }

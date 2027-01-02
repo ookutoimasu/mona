@@ -385,7 +385,7 @@ fun EditPlaylistDetailsSheet(
             )
             .statusBarsPadding()
             .padding(top = 8.dp)
-            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)),
+            .windowInsetsPadding(WindowInsets.ime),
         contentAlignment = Alignment.BottomCenter,
     ) {
         AnimatedVisibility(
@@ -413,10 +413,12 @@ fun EditPlaylistDetailsSheet(
                 cornerRadius = 28.dp,
                 level = GlassLevel.Menu,
                 useBackdropBlur = true,
+                openBottomEdge = true,
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .windowInsetsPadding(WindowInsets.navigationBars)
                         .padding(bottom = 14.dp),
                 ) {
                     // Drag handle + pinned Top bar: Cancel · Name & details · Save

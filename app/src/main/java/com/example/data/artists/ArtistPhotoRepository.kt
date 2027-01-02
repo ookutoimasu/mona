@@ -3,11 +3,16 @@ package com.example.data.artists
 import android.content.Context
 import com.example.data.drive.GoogleDriveApiClient
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -16,6 +21,7 @@ import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 data class ArtistIndexEntry(
     val key: String,
@@ -73,20 +79,37 @@ class ArtistPhotoRepository(
     }
 
     /**
-     * Syncs artist portraits from Google Drive `Music/_app/artists/index.json` into `filesDir/artists/`.
+     * Syncs artist portraits from Google Drive `Music/_app/artists/` into `filesDir/artists/`.
+     * Fetches the folder listing ONCE, skips already-cached portraits with zero HTTP calls,
+     * and downloads missing portraits in parallel (up to 8 concurrent requests) with live progress.
      */
     suspend fun syncFromDrive(
         apiClient: GoogleDriveApiClient,
         rootFolderId: String,
+        onProgress: (processed: Int, total: Int) -> Unit = { _, _ -> },
+    ): Int = syncFromDriveWithProvider(
+        listFiles = { apiClient.listFilesInRelativeFolder(rootFolderId, "_app/artists") },
+        downloadText = { fileId -> apiClient.downloadTextFile(fileId) },
+        downloadBytes = { fileId, maxBytes -> apiClient.downloadSmallFileBytes(fileId, maxBytes = maxBytes) },
+        onProgress = onProgress,
+    )
+
+    internal suspend fun syncFromDriveWithProvider(
+        listFiles: suspend () -> Map<String, String>,
+        downloadText: suspend (fileId: String) -> String?,
+        downloadBytes: suspend (fileId: String, maxBytes: Long) -> ByteArray?,
+        onProgress: (processed: Int, total: Int) -> Unit = { _, _ -> },
     ): Int = withContext(Dispatchers.IO) {
-        val indexFileId = apiClient.findFileByRelativePath(rootFolderId, "_app/artists/$INDEX_FILE_NAME")
-            ?: return@withContext 0
-        val rawJson = apiClient.downloadTextFile(indexFileId) ?: return@withContext 0
+        val fileIdByName = listFiles()
+        if (fileIdByName.isEmpty()) return@withContext 0
+
+        val indexFileId = fileIdByName[INDEX_FILE_NAME] ?: return@withContext 0
+        val rawJson = downloadText(indexFileId) ?: return@withContext 0
         val remoteEntries = parseArtistIndexJson(rawJson)
         if (remoteEntries.isEmpty()) return@withContext 0
 
-        var downloadedCount = 0
         val updatedEntries = linkedMapOf<String, ArtistIndexEntry>()
+        val entriesMutex = Mutex()
 
         // Preserve any existing local entries first
         if (localIndexFile.exists()) {
@@ -95,26 +118,63 @@ class ArtistPhotoRepository(
             }
         }
 
+        data class MissingPortrait(
+            val entry: ArtistIndexEntry,
+            val safeName: String,
+            val remoteFileId: String,
+            val localFile: File,
+        )
+
+        val missingEntries = mutableListOf<MissingPortrait>()
         for (entry in remoteEntries) {
             val safeName = sanitizeFileName(entry.file) ?: continue
             val localFile = File(artistsDir, safeName)
-            if (!localFile.exists() || localFile.length() <= 0L) {
-                val remoteImgId = apiClient.findFileByRelativePath(rootFolderId, "_app/artists/$safeName")
-                if (remoteImgId != null) {
-                    val bytes = apiClient.downloadSmallFileBytes(remoteImgId, maxBytes = 4L * 1024L * 1024L)
-                    if (bytes != null && bytes.size > 512) {
-                        writeAtomic(localFile, bytes)
-                        downloadedCount++
-                    }
-                }
-            }
             if (localFile.exists() && localFile.length() > 0L) {
                 updatedEntries[entry.key] = entry.copy(file = safeName)
+            } else {
+                val remoteFileId = fileIdByName[safeName] ?: continue
+                missingEntries.add(
+                    MissingPortrait(
+                        entry = entry,
+                        safeName = safeName,
+                        remoteFileId = remoteFileId,
+                        localFile = localFile,
+                    ),
+                )
+            }
+        }
+
+        val downloadedCounter = AtomicInteger(0)
+        if (missingEntries.isNotEmpty()) {
+            val total = missingEntries.size
+            val processedCounter = AtomicInteger(0)
+            val semaphore = Semaphore(permits = 8)
+            onProgress(0, total)
+
+            coroutineScope {
+                missingEntries.map { item ->
+                    async(Dispatchers.IO) {
+                        semaphore.withPermit {
+                            val bytes = runCatching {
+                                downloadBytes(item.remoteFileId, 4L * 1024L * 1024L)
+                            }.getOrNull()
+                            if (bytes != null && bytes.size > 512) {
+                                writeAtomic(item.localFile, bytes)
+                                downloadedCounter.incrementAndGet()
+                                entriesMutex.withLock {
+                                    updatedEntries[item.entry.key] = item.entry.copy(file = item.safeName)
+                                }
+                            }
+                            val done = processedCounter.incrementAndGet()
+                            onProgress(done, total)
+                        }
+                    }
+                }.awaitAll()
             }
         }
 
         persistIndexAndRefreshState(updatedEntries)
-        downloadedCount
+        downloadedCounter.get()
     }
 
     /**

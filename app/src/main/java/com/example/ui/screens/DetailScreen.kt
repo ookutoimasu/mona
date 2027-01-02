@@ -141,7 +141,9 @@ fun DetailScreen(
         (target as? DetailTarget.PlaylistDetail)?.let { t -> playlists.firstOrNull { it.id == t.playlistId } }
     }
     val resolvedAlbum = remember(target, albums) {
-        (target as? DetailTarget.AlbumDetail)?.let { t -> albums.firstOrNull { it.name.equals(t.albumName, ignoreCase = true) } }
+        (target as? DetailTarget.AlbumDetail)?.let { t ->
+            com.example.ui.AlbumGrouper.findAlbum(albums, t.albumName, t.artistName)
+        }
     }
     val resolvedArtist = remember(target, artists) {
         (target as? DetailTarget.ArtistDetail)?.let { t -> artists.firstOrNull { it.name.equals(t.artistName, ignoreCase = true) } }
@@ -181,7 +183,12 @@ fun DetailScreen(
         is DetailTarget.AlbumDetail -> {
             title = resolvedAlbum?.name ?: target.albumName
             subtitlePrimary = resolvedAlbum?.artist ?: target.artistName
-            tracks = resolvedAlbum?.tracks ?: allTracks.filter { it.album.equals(target.albumName, ignoreCase = true) }
+            tracks = resolvedAlbum?.tracks ?: allTracks.filter { track ->
+                track.album.equals(target.albumName, ignoreCase = true) &&
+                    (target.artistName.isNullOrBlank() ||
+                        track.albumArtist.equals(target.artistName, ignoreCase = true) ||
+                        track.artist.equals(target.artistName, ignoreCase = true))
+            }
             val totalDur = tracks.sumOf { it.durationMs }
             val yearPart = resolvedAlbum?.year?.let { " · $it" } ?: ""
             metaLine = "Album$yearPart · ${formatSongCount(tracks.size)} · ${formatTotalDurationLabel(totalDur)}"

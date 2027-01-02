@@ -1,7 +1,9 @@
 package com.example.ui.components
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -9,8 +11,12 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import com.example.data.db.TrackEntity
+import com.example.data.drive.GoogleDriveShareManager
 import com.example.playback.AudioOutputKind
+import java.io.File
+import java.util.Locale
 
 /**
  * Outlined Connect / Devices silhouette (screen left + vertical speaker tower with two circles right).
@@ -389,4 +395,144 @@ fun shareTrackIntent(context: Context, track: TrackEntity) {
     }
     val chooser = Intent.createChooser(intent, "Share").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     runCatching { context.startActivity(chooser) }
+}
+
+/**
+ * Shares an actual local or cached audio file via [FileProvider] (`ACTION_SEND`).
+ * Copies `content://` SAF URIs into `cacheDir/share_tmp/` so recipient apps can always read the file.
+ * Returns true if the system share sheet was launched, false if no readable audio file exists.
+ */
+fun shareLocalTrackFileIntent(context: Context, track: TrackEntity): Boolean {
+    val authority = "${context.packageName}.fileprovider"
+    val mimeType = audioMimeTypeForTrack(track)
+    val shareFile: File? = resolveShareableAudioFile(context, track)
+    if (shareFile == null || !shareFile.exists() || shareFile.length() <= 0L) {
+        return false
+    }
+
+    val contentUri = runCatching {
+        FileProvider.getUriForFile(context, authority, shareFile)
+    }.getOrNull() ?: return false
+
+    val subject = buildString {
+        if (track.artist.isNotBlank() && !track.artist.equals("Unknown Artist", ignoreCase = true)) {
+            append(track.artist)
+            append(" — ")
+        }
+        append(track.title.ifBlank { track.fileName })
+    }
+
+    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+        type = mimeType
+        putExtra(Intent.EXTRA_STREAM, contentUri)
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+        clipData = ClipData.newRawUri(subject, contentUri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    val chooser = Intent.createChooser(sendIntent, "Share audio file")
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    return runCatching {
+        context.startActivity(chooser)
+        true
+    }.getOrDefault(false)
+}
+
+private fun resolveShareableAudioFile(context: Context, track: TrackEntity): File? {
+    // 1. Prefer offline downloaded / cached file if present
+    val cached = track.localCachePath?.takeIf { it.isNotBlank() }?.let(::File)
+    if (cached != null && cached.exists() && cached.isFile && cached.length() > 0L) {
+        return copyIntoShareTempIfNeeded(context, cached, track)
+    }
+
+    // 2. Direct file:// or filesystem path
+    val uriStr = track.sourceUri.trim()
+    if (uriStr.startsWith("file://", ignoreCase = true)) {
+        val rawPath = runCatching { Uri.parse(uriStr).path }.getOrNull()
+        val f = rawPath?.let(::File)
+        if (f != null && f.exists() && f.isFile && f.length() > 0L) {
+            return copyIntoShareTempIfNeeded(context, f, track)
+        }
+    } else if (uriStr.startsWith("/")) {
+        val f = File(uriStr)
+        if (f.exists() && f.isFile && f.length() > 0L) {
+            return copyIntoShareTempIfNeeded(context, f, track)
+        }
+    }
+
+    // 3. Local content:// SAF URI -> stage into cacheDir/share_tmp/
+    if (uriStr.startsWith("content://", ignoreCase = true)) {
+        val parsedUri = runCatching { Uri.parse(uriStr) }.getOrNull() ?: return null
+        val shareDir = File(context.cacheDir, "share_tmp").apply { mkdirs() }
+        pruneStaleShareFiles(shareDir)
+        val safeName = buildFriendlyShareFileName(track)
+        val outFile = File(shareDir, safeName)
+        return runCatching {
+            context.contentResolver.openInputStream(parsedUri)?.use { input ->
+                outFile.outputStream().use { output -> input.copyTo(output) }
+            } ?: return@runCatching null
+            outFile.takeIf { it.exists() && it.length() > 0L }
+        }.getOrNull()
+    }
+
+    return null
+}
+
+private fun copyIntoShareTempIfNeeded(context: Context, sourceFile: File, track: TrackEntity): File {
+    val shareDir = File(context.cacheDir, "share_tmp").apply { mkdirs() }
+    pruneStaleShareFiles(shareDir)
+    val safeName = buildFriendlyShareFileName(track)
+    val dest = File(shareDir, safeName)
+    return runCatching {
+        if (sourceFile.canonicalPath != dest.canonicalPath) {
+            sourceFile.copyTo(dest, overwrite = true)
+        }
+        dest
+    }.getOrDefault(sourceFile)
+}
+
+private fun buildFriendlyShareFileName(track: TrackEntity): String {
+    val ext = track.fileName.substringAfterLast('.', "").lowercase(Locale.ROOT)
+        .takeIf { it.isNotBlank() && it.length <= 5 }
+        ?: when (track.format.uppercase(Locale.ROOT)) {
+            "FLAC" -> "flac"
+            "M4A" -> "m4a"
+            "AAC" -> "aac"
+            "OPUS" -> "opus"
+            "OGG" -> "ogg"
+            "WAV" -> "wav"
+            "WEBM" -> "webm"
+            "MKA" -> "mka"
+            else -> "mp3"
+        }
+    val base = buildString {
+        if (track.artist.isNotBlank() && !track.artist.equals("Unknown Artist", ignoreCase = true)) {
+            append(track.artist.trim())
+            append(" - ")
+        }
+        append(track.title.ifBlank { track.fileName.substringBeforeLast('.') }.trim())
+    }
+    return GoogleDriveShareManager.sanitizeFileName("$base.$ext")
+}
+
+private fun pruneStaleShareFiles(dir: File) {
+    val cutoff = System.currentTimeMillis() - 24L * 60L * 60L * 1000L
+    dir.listFiles()?.forEach { f ->
+        if (f.isFile && f.lastModified() < cutoff) {
+            runCatching { f.delete() }
+        }
+    }
+}
+
+private fun audioMimeTypeForTrack(track: TrackEntity): String = when (track.format.uppercase(Locale.ROOT)) {
+    "FLAC" -> "audio/flac"
+    "M4A" -> "audio/mp4"
+    "AAC" -> "audio/aac"
+    "OPUS" -> "audio/opus"
+    "OGG" -> "audio/ogg"
+    "WAV" -> "audio/wav"
+    "WEBM" -> "audio/webm"
+    "MKA" -> "audio/x-matroska"
+    "MP3" -> "audio/mpeg"
+    else -> "audio/*"
 }

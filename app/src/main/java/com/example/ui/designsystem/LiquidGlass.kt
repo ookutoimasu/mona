@@ -38,9 +38,11 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
@@ -201,9 +203,20 @@ fun LiquidGlassSurface(
     level: GlassLevel = GlassLevel.Base,
     hazeState: HazeState? = LocalHazeState.current,
     useBackdropBlur: Boolean = true,
+    openBottomEdge: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val glass = LocalMonoGlass.current
+    val effectiveShape = if (openBottomEdge) {
+        RoundedCornerShape(
+            topStart = cornerRadius,
+            topEnd = cornerRadius,
+            bottomStart = 0.dp,
+            bottomEnd = 0.dp,
+        )
+    } else {
+        shape
+    }
 
     val blurRadius = when (level) {
         GlassLevel.Base -> 10.dp
@@ -240,33 +253,53 @@ fun LiquidGlassSurface(
         }
     }
 
-    val sheenGradient = remember(glass.isOledDark, level) {
+    val sheenGradient = remember(glass.isOledDark, level, openBottomEdge) {
         if (glass.isOledDark) {
             val topAlpha = when (level) {
                 GlassLevel.Base -> 0.14f
                 GlassLevel.Elevated -> 0.18f
                 GlassLevel.Menu -> 0.22f
             }
-            Brush.linearGradient(
-                colors = listOf(
-                    Color.White.copy(alpha = topAlpha),
-                    Color.White.copy(alpha = 0.03f),
-                    Color.White.copy(alpha = topAlpha * 0.55f),
-                ),
-            )
+            if (openBottomEdge) {
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = topAlpha),
+                        Color.White.copy(alpha = 0.03f),
+                        Color.Transparent,
+                    ),
+                )
+            } else {
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = topAlpha),
+                        Color.White.copy(alpha = 0.03f),
+                        Color.White.copy(alpha = topAlpha * 0.55f),
+                    ),
+                )
+            }
         } else {
             val topAlpha = when (level) {
                 GlassLevel.Base -> 0.52f
                 GlassLevel.Elevated -> 0.64f
                 GlassLevel.Menu -> 0.76f
             }
-            Brush.linearGradient(
-                colors = listOf(
-                    Color.White.copy(alpha = topAlpha),
-                    Color.White.copy(alpha = topAlpha * 0.32f),
-                    Color.White.copy(alpha = topAlpha * 0.58f),
-                ),
-            )
+            if (openBottomEdge) {
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = topAlpha),
+                        Color.White.copy(alpha = topAlpha * 0.28f),
+                        Color.Transparent,
+                    ),
+                )
+            } else {
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = topAlpha),
+                        Color.White.copy(alpha = topAlpha * 0.32f),
+                        Color.White.copy(alpha = topAlpha * 0.58f),
+                    ),
+                )
+            }
         }
     }
 
@@ -278,41 +311,106 @@ fun LiquidGlassSurface(
             style = blurStyle,
         )
     } else {
-        Modifier.background(tintColor, shape)
+        Modifier.background(tintColor, effectiveShape)
     }
 
     Box(
         modifier = modifier
             .shadow(
                 elevation = shadowElevation,
-                shape = shape,
+                shape = effectiveShape,
                 ambientColor = baseShadowColor,
                 spotColor = baseShadowColor,
                 clip = false,
             )
-            .clip(shape)
+            .clip(effectiveShape)
             .then(blurModifier)
             .background(sheenGradient)
-            .border(width = 1.dp, color = borderColor, shape = shape)
+            .then(
+                if (openBottomEdge) {
+                    Modifier
+                } else {
+                    Modifier.border(width = 1.dp, color = borderColor, shape = effectiveShape)
+                },
+            )
             .drawWithContent {
                 drawContent()
-                // Crisp inner optical top & left specular bevel highlight (Crystal Lens rim)
                 val radiusPx = cornerRadius.toPx().coerceAtMost(minOf(size.width, size.height) / 2f)
-                val inset = 1.dp.toPx()
-                drawRoundRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            glass.glassInnerTopHighlight,
-                            glass.glassInnerSideHighlight.copy(alpha = 0.18f),
-                            Color.Transparent,
-                            glass.glassInnerSideHighlight.copy(alpha = 0.35f),
+                val strokePx = 1.dp.toPx()
+
+                if (openBottomEdge) {
+                    fun buildOpenBottomPath(inset: Float): Path {
+                        val r = (radiusPx - inset)
+                            .coerceAtLeast(0f)
+                            .coerceAtMost(((size.width - inset * 2f) / 2f).coerceAtLeast(0f))
+                            .coerceAtMost((size.height - inset).coerceAtLeast(0f))
+                        return Path().apply {
+                            moveTo(inset, size.height)
+                            lineTo(inset, inset + r)
+                            if (r > 0f) {
+                                arcTo(
+                                    rect = Rect(inset, inset, inset + r * 2f, inset + r * 2f),
+                                    startAngleDegrees = 180f,
+                                    sweepAngleDegrees = 90f,
+                                    forceMoveTo = false,
+                                )
+                            }
+                            lineTo(size.width - inset - r, inset)
+                            if (r > 0f) {
+                                arcTo(
+                                    rect = Rect(size.width - inset - r * 2f, inset, size.width - inset, inset + r * 2f),
+                                    startAngleDegrees = 270f,
+                                    sweepAngleDegrees = 90f,
+                                    forceMoveTo = false,
+                                )
+                            }
+                            lineTo(size.width - inset, size.height)
+                        }
+                    }
+
+                    // Outer open-bottom rim fading smoothly to transparent at the screen bottom
+                    drawPath(
+                        path = buildOpenBottomPath(inset = strokePx * 0.5f),
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                borderColor,
+                                borderColor.copy(alpha = borderColor.alpha * 0.45f),
+                                Color.Transparent,
+                            ),
                         ),
-                    ),
-                    topLeft = Offset(inset, inset),
-                    size = Size((size.width - inset * 2).coerceAtLeast(0f), (size.height - inset * 2).coerceAtLeast(0f)),
-                    cornerRadius = CornerRadius((radiusPx - inset).coerceAtLeast(0f)),
-                    style = Stroke(width = 1.dp.toPx()),
-                )
+                        style = Stroke(width = strokePx),
+                    )
+
+                    // Inner specular top & upper-side highlight with zero bottom stroke
+                    drawPath(
+                        path = buildOpenBottomPath(inset = strokePx * 1.5f),
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                glass.glassInnerTopHighlight,
+                                glass.glassInnerSideHighlight.copy(alpha = 0.18f),
+                                Color.Transparent,
+                            ),
+                        ),
+                        style = Stroke(width = strokePx),
+                    )
+                } else {
+                    // Crisp inner optical top & left specular bevel highlight (Crystal Lens rim)
+                    val inset = strokePx
+                    drawRoundRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                glass.glassInnerTopHighlight,
+                                glass.glassInnerSideHighlight.copy(alpha = 0.18f),
+                                Color.Transparent,
+                                glass.glassInnerSideHighlight.copy(alpha = 0.35f),
+                            ),
+                        ),
+                        topLeft = Offset(inset, inset),
+                        size = Size((size.width - inset * 2).coerceAtLeast(0f), (size.height - inset * 2).coerceAtLeast(0f)),
+                        cornerRadius = CornerRadius((radiusPx - inset).coerceAtLeast(0f)),
+                        style = Stroke(width = strokePx),
+                    )
+                }
             },
         content = content,
     )

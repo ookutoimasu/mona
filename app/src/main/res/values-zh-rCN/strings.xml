@@ -1,0 +1,469 @@
+<resources>
+    <string name="app_name">Mona</string>
+    <string name="notification_channel_name">Mona 播放</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">首页</string>
+    <string name="nav_search">搜索</string>
+    <string name="nav_library">音乐库</string>
+
+    <!-- Filters & Tabs -->
+    <string name="filter_all">全部</string>
+    <string name="filter_songs">歌曲</string>
+    <string name="filter_artists">艺人</string>
+    <string name="filter_albums">专辑</string>
+    <string name="filter_playlists">歌单</string>
+    <string name="filter_folders">文件夹</string>
+    <string name="filter_downloaded">已下载</string>
+    <string name="library_liked_songs">我喜欢的歌曲</string>
+    <string name="library_sort">排序</string>
+    <string name="library_empty_section">这里还没有内容</string>
+    <string name="library_create_sheet_title">新建</string>
+    <string name="library_create_playlist_title">歌单</string>
+    <string name="library_create_playlist_subtitle">用你的歌曲创建新歌单</string>
+    <string name="library_import_files_title">导入文件</string>
+    <string name="library_import_files_subtitle">从设备添加 MP3、FLAC 或 M4A 音轨</string>
+    <string name="library_import_folder_title">导入文件夹</string>
+    <string name="library_import_folder_subtitle">扫描手机上的音乐文件夹</string>
+
+    <!-- Actions & Controls -->
+    <string name="action_import_files">导入音频文件</string>
+    <string name="action_import_folder">导入文件夹</string>
+    <string name="action_create_playlist">创建歌单</string>
+    <string name="action_play_pause">播放或暂停</string>
+    <string name="action_shuffle">随机播放</string>
+    <string name="action_next_track">下一首</string>
+    <string name="action_prev_track">上一首</string>
+    <string name="action_like">喜欢</string>
+    <string name="action_repeat">循环</string>
+    <string name="action_queue">播放队列</string>
+    <string name="action_lyrics">歌词</string>
+    <string name="action_devices">设备</string>
+    <string name="action_back">返回</string>
+    <string name="action_clear">清除</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_done">完成</string>
+    <string name="action_reorder">调整顺序</string>
+    <string name="action_remove_count">移除 (%1$d)</string>
+    <string name="action_select_all">全选</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_save">保存</string>
+    <string name="action_create">创建</string>
+    <string name="action_reset">重置</string>
+    <string name="action_timer">定时</string>
+    <string name="action_more_options">更多选项</string>
+    <string name="action_collapse_player">收起播放器</string>
+    <string name="action_theme_toggle">切换主题</string>
+    <string name="action_offline_toggle">离线模式</string>
+    <string name="action_monochrome_covers">黑白封面</string>
+
+    <!-- Menus -->
+    <string name="menu_play_next">下一首播放</string>
+    <string name="menu_add_to_queue">添加到队列</string>
+    <string name="menu_add_to_playlist">添加到歌单</string>
+    <string name="menu_go_to_album">查看专辑</string>
+    <string name="menu_go_to_artist">查看艺人</string>
+    <string name="menu_track_info">音轨信息</string>
+    <string name="menu_sleep_timer">睡眠定时</string>
+    <string name="menu_remove_from_playlist">从歌单移除</string>
+    <string name="menu_remove_from_library">从音乐库移除</string>
+    <string name="menu_rename_playlist">重命名歌单</string>
+    <string name="menu_delete_playlist">删除歌单</string>
+
+    <!-- Home, Search & Detail -->
+    <string name="home_recently_played">最近播放</string>
+    <string name="home_recently_added">最近添加</string>
+    <string name="home_all_songs">全部歌曲</string>
+    <string name="search_placeholder">搜索歌曲、艺人、专辑、文件夹…</string>
+    <string name="search_recent_title">最近搜索</string>
+    <string name="search_browse_title">浏览音乐库</string>
+    <string name="search_no_results">没有找到“%1$s”的结果</string>
+    <string name="detail_empty_tracks">此合集暂无歌曲</string>
+
+    <!-- Playlists -->
+    <string name="playlist_add_to_title">添加到歌单</string>
+    <string name="playlist_new">新建歌单</string>
+    <string name="playlist_none_yet">暂无歌单</string>
+    <string name="playlist_create_title">给你的歌单起个名字</string>
+    <string name="playlist_details_title">名称与详情</string>
+    <string name="playlist_name_label">名称</string>
+    <string name="playlist_name_hint">歌单名称</string>
+    <string name="playlist_description_label">简介</string>
+    <string name="playlist_description_hint">添加可选简介</string>
+    <string name="playlist_change_cover">更换歌单封面</string>
+    <string name="playlist_add_songs_cta">+ 添加到此歌单</string>
+    <string name="playlist_add_songs_title">添加到此歌单</string>
+    <string name="playlist_add_songs_search">想添加什么歌曲？</string>
+    <string name="playlist_edit_title">编辑歌单</string>
+    <string name="playlist_select">选择</string>
+    <string name="playlist_delete_confirm_prompt">永久删除此歌单？</string>
+    <string name="playlist_delete_confirm">删除“%1$s”？</string>
+    <string name="detail_badge_playlist">歌单</string>
+    <string name="detail_badge_folder">文件夹</string>
+    <string name="action_delete">删除</string>
+    <string name="action_remove">移除</string>
+    <string name="action_close">关闭</string>
+    <string name="action_share">分享</string>
+    <string name="action_download">下载</string>
+    <string name="action_cancel_download">取消下载</string>
+    <string name="action_remove_download">删除下载</string>
+    <string name="action_downloaded">已下载</string>
+    <string name="action_retry">重试</string>
+    <string name="action_import_lrc">导入 .lrc</string>
+    <string name="action_copy">复制</string>
+    <string name="action_see_more">…展开更多</string>
+    <string name="action_show_less">收起</string>
+    <string name="menu_pin_playlist">置顶歌单</string>
+    <string name="menu_unpin_playlist">取消置顶歌单</string>
+    <string name="menu_pin_album">置顶专辑</string>
+    <string name="menu_unpin_album">取消置顶专辑</string>
+    <string name="menu_pin_folder">置顶文件夹</string>
+    <string name="menu_unpin_folder">取消置顶文件夹</string>
+    <string name="menu_add_to_other_playlist">添加到其他歌单</string>
+    <string name="player_about_track">关于此曲目</string>
+    <string name="player_about_album">专辑</string>
+    <string name="player_about_artist">艺人</string>
+    <string name="player_about_year_track">发行</string>
+    <string name="player_about_source">文件夹</string>
+    <string name="player_about_audio">音频</string>
+    <string name="lyrics_card_empty">未找到歌词</string>
+    <string name="lyrics_searching">正在搜索歌词…</string>
+    <string name="lyrics_offline_hint">已开启离线模式。联网即可获取同步歌词，或导入本地 .lrc 文件。</string>
+    <string name="action_expand_lyrics">展开歌词</string>
+
+    <!-- Empty & Import States -->
+    <string name="empty_library_title">你的音乐库为空</string>
+    <string name="empty_library_subtitle">从设备导入 MP3、FLAC、M4A、OGG 或 WAV 音频。标签、封面和内嵌歌词会自动读取。</string>
+    <string name="import_reading_tags">正在读取标签和封面…</string>
+
+    <!-- Queue & Sleep Timer -->
+    <string name="queue_title">播放队列</string>
+    <string name="queue_now_playing">正在播放</string>
+    <string name="queue_up_next">接下来播放</string>
+    <string name="queue_empty">播放队列为空</string>
+    <string name="queue_swipe_like_added">已添加到我喜欢的歌曲</string>
+    <string name="queue_swipe_like_removed">已从我喜欢的歌曲移除</string>
+    <string name="queue_swipe_removed">已从队列移除</string>
+    <string name="sleep_timer_title">睡眠定时</string>
+    <string name="sleep_timer_off">关闭</string>
+    <string name="sleep_timer_15m">15 分钟</string>
+    <string name="sleep_timer_30m">30 分钟</string>
+    <string name="sleep_timer_45m">45 分钟</string>
+    <string name="sleep_timer_60m">60 分钟</string>
+    <string name="sleep_timer_end_of_track">当前歌曲结束后</string>
+    <string name="sleep_timer_active">剩余 %1$s</string>
+
+    <!-- Devices -->
+    <string name="devices_title">设备</string>
+    <string name="devices_subtitle">音频输出与无线播放</string>
+    <string name="devices_this_phone">此手机</string>
+    <string name="devices_active_output">当前输出：%1$s</string>
+    <string name="devices_bluetooth_settings">蓝牙与音频输出</string>
+    <string name="devices_stage2_title">Wi-Fi Connect 与 Google Cast</string>
+    <string name="devices_stage2_desc">跨设备同步播放与投射到音箱或 Google TV 已就绪。</string>
+
+    <!-- Lyrics -->
+    <string name="lyrics_title">歌词</string>
+    <string name="lyrics_empty_title">未找到歌词</string>
+    <string name="lyrics_empty_subtitle">通过 LRCLIB 重新在线查找或导入本地 .lrc 文件。</string>
+
+    <!-- Google Drive -->
+    <string name="drive_connect_title">连接 Google Drive</string>
+    <string name="drive_connect_subtitle">直接从云盘流式播放音频、同步歌单与收藏，并下载专辑以供离线收听。</string>
+    <string name="drive_client_id_label">OAuth 客户端 ID (Android)</string>
+    <string name="drive_client_id_placeholder">1234567890-xxxx.apps.googleusercontent.com</string>
+    <string name="drive_sign_in_google">使用 Google 登录</string>
+    <string name="drive_sign_out">退出登录</string>
+    <string name="drive_advanced_title">高级</string>
+    <string name="drive_custom_client_id_hint">可选 — 留空即可使用 Mona 内置客户端 ID</string>
+    <string name="drive_setup_guide_title">配置指南</string>
+    <string name="drive_setup_steps">1. 打开 Google Cloud Console → APIs &amp; Services 并启用 Google Drive API。\n2. 配置 OAuth 同意屏幕并将自己添加为测试用户。\n3. 在凭据中，使用下方的包名和 SHA-1 指纹创建 Android 类型的 OAuth 客户端 ID。\n4. 将生成的客户端 ID 粘贴到上方并点击“使用 Google 登录”。</string>
+    <string name="drive_setup_custom_uri_reminder">重要提示：请在 Google Cloud Console 中打开 Android OAuth 客户端 ID → 高级设置并勾选“启用自定义 URI 架构”，否则 Google 会拦截重定向。</string>
+    <string name="drive_field_package_name">包名</string>
+    <string name="drive_field_sha1">APK SHA-1 指纹</string>
+    <string name="drive_field_redirect_uri">重定向 URI</string>
+    <string name="drive_field_scopes">OAuth 权限范围</string>
+    <string name="drive_music_folder_label">音乐文件夹</string>
+    <string name="drive_change_folder_hint">点按以浏览并选择文件夹</string>
+    <string name="drive_choose_folder">选择 Drive 文件夹</string>
+    <string name="drive_select_folder">选择此文件夹</string>
+    <string name="drive_no_subfolders">此目录下没有子文件夹</string>
+    <string name="drive_open_in_google_drive">在 Google Drive 中打开</string>
+    <string name="drive_library_sync_title">云端音乐库</string>
+    <string name="drive_sync_action">与 Google Drive 同步</string>
+    <string name="drive_load_library_action">从 Drive 加载音乐库</string>
+    <string name="drive_sync_explanation">同步会将歌单、喜欢的歌曲和置顶双向合并至 _app/library.json。加载音乐库会从 Drive 拉取云端快照。</string>
+    <string name="drive_status_connected">已连接</string>
+    <string name="drive_status_syncing">正在同步…</string>
+
+    <!-- Track Info -->
+    <string name="track_info_title">音轨信息</string>
+    <string name="track_info_field_title">标题</string>
+    <string name="track_info_field_artist">艺人</string>
+    <string name="track_info_field_album">专辑</string>
+    <string name="track_info_field_format">格式</string>
+    <string name="track_info_field_duration">时长</string>
+    <string name="track_info_field_size">文件大小</string>
+    <string name="track_info_field_folder">文件夹</string>
+    <string name="track_info_field_file">文件名</string>
+    <string name="track_info_field_status">状态</string>
+    <string name="track_info_status_offline">离线（设备本地）</string>
+    <string name="track_info_status_cloud">Google Drive（云端）</string>
+
+    <!-- Settings -->
+    <string name="settings_title">设置</string>
+    <string name="settings_section_appearance">外观</string>
+    <string name="settings_section_library">音乐库与导入</string>
+    <string name="settings_section_lyrics">歌词</string>
+    <string name="settings_section_playback">播放</string>
+    <string name="settings_section_storage">存储</string>
+    <string name="settings_theme_label">主题</string>
+    <string name="settings_theme_white_studio">纯白</string>
+    <string name="settings_theme_oled_black">纯黑</string>
+    <string name="settings_monochrome_subtitle">平滑地将所有专辑封面转为黑白</string>
+    <string name="settings_rescan_library">重新扫描本地音乐库</string>
+    <string name="settings_rescan_subtitle">刷新已导入文件的标签和封面</string>
+    <string name="settings_google_drive">Google Drive</string>
+    <string name="settings_google_drive_disconnected">连接你的 Google Drive 音乐库</string>
+    <string name="settings_lyrics_auto_fetch">自动获取歌词 (LRCLIB)</string>
+    <string name="settings_lyrics_auto_fetch_subtitle">自动在线查找同步歌词并离线保存</string>
+    <string name="settings_lyrics_drive_sync">将歌词缓存同步至 Google Drive</string>
+    <string name="settings_lyrics_drive_sync_subtitle">将获取和导入的 .lrc 文件备份至 _app/lyrics/</string>
+    <string name="settings_lyrics_clear_cache">清除歌词缓存</string>
+    <string name="settings_lyrics_clear_cache_subtitle">移除此设备上保存的离线歌词</string>
+    <string name="settings_smooth_fade">暂停与切歌平滑淡入淡出</string>
+    <string name="settings_smooth_fade_subtitle">暂停、恢复与切换曲目时的柔和音量过渡</string>
+    <string name="settings_crossfade">淡入淡出切换</string>
+    <string name="settings_crossfade_subtitle">将上一首结尾与下一首开头无缝衔接</string>
+    <string name="settings_offline_subtitle">隐藏未下载的云端歌曲，仅播放离线曲目</string>
+    <string name="settings_storage_offline_downloads">离线下载</string>
+    <string name="settings_storage_covers_lyrics">封面与歌词缓存</string>
+    <string name="settings_storage_db">音乐库数据库</string>
+    <string name="settings_remove_all_downloads">删除所有离线下载</string>
+    <string name="settings_remove_downloads_confirm_title">删除所有离线下载？</string>
+    <string name="settings_remove_downloads_confirm_body">这将删除本设备上的所有离线音频文件，Google Drive 中的原始文件不会被删除。</string>
+    <string name="settings_clear_covers_lyrics">清除封面与歌词缓存</string>
+    <string name="settings_reset_library">重置音乐库</string>
+    <string name="settings_reset_library_subtitle">清除所有曲目、歌单与缓存封面</string>
+    <string name="settings_reset_confirm_title">重置音乐库？</string>
+    <string name="settings_reset_confirm_body">这将清除 Mona 中所有已导入的曲目、歌单、离线下载和缓存封面。设备或 Google Drive 中的原始音频文件不会被删除。</string>
+
+    <!-- Sort Options -->
+    <string name="sort_recently_played">最近播放</string>
+    <string name="sort_recently_added">最近添加</string>
+    <string name="sort_alphabetical">按名称排序</string>
+
+    <!-- TV Cast & Devices Sheet -->
+    <string name="devices_section_current">当前设备</string>
+    <string name="devices_section_wifi">Wi-Fi 电视与音箱</string>
+    <string name="devices_section_phone_bt">此手机与蓝牙</string>
+    <string name="devices_tv_volume">电视音量</string>
+    <string name="devices_disconnect">断开连接</string>
+    <string name="devices_refresh">刷新</string>
+    <string name="devices_scanning">正在扫描 Wi-Fi 网络…</string>
+    <string name="devices_none_found">当前 Wi-Fi 网络中未找到电视或音箱</string>
+    <string name="devices_wifi_hint">请确保手机与电视连接在同一 Wi-Fi 网络下。</string>
+    <string name="devices_protocol_cast">Google Cast</string>
+    <string name="devices_protocol_dlna">Wi-Fi 电视</string>
+    <string name="devices_connecting">正在连接…</string>
+    <string name="devices_connected_to">已连接至 %1$s</string>
+    <string name="devices_disconnected_toast">播放已切回此手机</string>
+    <string name="devices_switch_to_phone">将播放切回此手机</string>
+    <string name="devices_system_output_switcher">蓝牙与系统音频</string>
+
+    <!-- Mona Connect -->
+    <string name="devices_section_mona_connect">我的 Mona 设备</string>
+    <string name="devices_peer_online">在线</string>
+    <string name="devices_peer_same_wifi">同一 Wi-Fi</string>
+    <string name="devices_peer_online_wifi">在线 · 同一 Wi-Fi</string>
+    <string name="devices_peer_volume">设备音量</string>
+    <string name="devices_no_mona_peers">暂无其他在线的 Mona 设备</string>
+    <string name="devices_no_mona_peers_hint">在同一 Wi-Fi 下的另一台手机打开 Mona，或在设置 → Mona Connect 中配置 Firebase。</string>
+    <string name="settings_section_mona_connect">Mona Connect</string>
+    <string name="settings_connect_device_name">设备名称</string>
+    <string name="settings_connect_device_name_placeholder">手机名称</string>
+    <string name="settings_connect_allow_remote">允许我的设备远程控制</string>
+    <string name="settings_connect_allow_remote_subtitle">在你的手机和平板之间发现并控制播放</string>
+    <string name="settings_connect_advanced">高级</string>
+    <string name="settings_connect_firebase_url">Firebase 数据库 URL</string>
+    <string name="settings_connect_firebase_placeholder">https://your-project-default-rtdb.firebaseio.com</string>
+    <string name="settings_connect_code">配对码（可选 6 位数字）</string>
+    <string name="settings_connect_code_placeholder">例如 482910</string>
+    <string name="settings_connect_code_hint">留空即可通过 Google Drive 账号自动配对。</string>
+    <string name="settings_connect_generate_code">生成</string>
+    <string name="settings_connect_clear_code">清除</string>
+    <string name="settings_connect_setup_guide">配置指南</string>
+    <string name="settings_connect_setup_title">Mona Connect 配置</string>
+    <string name="settings_connect_setup_intro">无需 google-services.json，即可通过移动网络或 Wi-Fi 跨手机和平板控制 Mona：</string>
+    <string name="settings_connect_setup_steps">1. 打开 Firebase Console 并创建 Realtime Database。\n2. 复制数据库 URL（https://…firebasedatabase.app 或 .firebaseio.com）并粘贴到上方。\n3. 在两台设备上登录相同的 Google Drive 账号，或输入相同的 6 位配对码。\n4. 将下方安全规则粘贴到 Firebase Console → Realtime Database → Rules：</string>
+    <string name="settings_connect_copy_rules">复制规则</string>
+    <string name="settings_connect_save">保存</string>
+
+    <!-- About & Updates -->
+    <string name="settings_section_about_updates">关于与更新</string>
+    <string name="settings_version_format">版本 %1$s</string>
+    <string name="settings_check_updates">检查更新</string>
+    <string name="settings_checking_updates">正在检查…</string>
+    <string name="settings_auto_check_updates">自动检查更新</string>
+    <string name="settings_auto_check_updates_subtitle">每 24 小时静默检查一次 GitHub Releases</string>
+    <string name="settings_update_available">有可用更新：%1$s</string>
+    <string name="settings_update_download_apk">下载 APK</string>
+    <string name="settings_update_downloading">正在下载…</string>
+    <string name="settings_update_cancel">取消</string>
+    <string name="settings_update_open_downloads">打开下载内容</string>
+    <string name="settings_update_download_complete_hint">下载已完成。点击系统通知或“打开下载内容”进行安装。</string>
+    <string name="settings_update_repo_label">GitHub 仓库 (owner/repo)</string>
+    <string name="settings_update_repo_placeholder">username/mona</string>
+    <string name="settings_update_open_releases">打开 Releases</string>
+    <string name="settings_update_up_to_date">当前已是最新版本</string>
+    <string name="settings_update_repo_missing">请先在高级设置中填写 GitHub 仓库 (owner/repo)。</string>
+
+    <!-- Multi-Artist & Sharing -->
+    <string name="select_artist_title">选择艺人</string>
+    <string name="player_about_artists">艺人</string>
+    <string name="library_import_shared_title">导入分享链接</string>
+    <string name="library_import_shared_subtitle">打开 Google Drive 音频、专辑或歌单链接</string>
+    <string name="share_import_dialog_title">导入分享链接</string>
+    <string name="share_import_dialog_hint">粘贴 Google Drive 文件或文件夹链接</string>
+    <string name="share_import_placeholder">https://drive.google.com/…</string>
+    <string name="share_import_open">打开</string>
+    <string name="share_import_paste">粘贴</string>
+    <string name="share_badge_playlist">分享歌单</string>
+    <string name="share_badge_album">分享专辑</string>
+    <string name="share_badge_track">分享曲目</string>
+    <string name="share_listen_now">立即收听</string>
+    <string name="share_save_to_drive">保存到我的 Google Drive</string>
+    <string name="share_loading_manifest">正在加载分享合集…</string>
+    <string name="share_error_title">无法打开分享链接</string>
+    <string name="share_retry">重试</string>
+    <string name="share_chooser_title">分享方式</string>
+
+    <!-- Polish 0.9.1 -->
+    <string name="settings_connect_allow_remote_subtitle_v2">在登录同一 Google 账号的设备间自动生效。</string>
+    <string name="settings_connect_status_ready">已通过 Google 账号就绪</string>
+    <string name="settings_connect_status_ready_peers">已通过 Google 账号就绪 · %1$d 台在线</string>
+    <string name="settings_connect_status_off">已关闭</string>
+    <string name="settings_connect_status_signin">登录 Google Drive 以同步设备</string>
+    <string name="playlist_clear_all">全部清除</string>
+    <string name="playlist_pinned_label">已置顶</string>
+
+    <!-- Mona 0.9.2 -->
+    <string name="action_vinyl_mode">黑胶模式</string>
+    <string name="output_switcher_title">音频输出</string>
+    <string name="output_switcher_subtitle">切换播放输出设备</string>
+    <string name="output_switcher_pair_new">配对新设备</string>
+    <string name="output_switcher_volume">输出音量</string>
+    <string name="output_switcher_this_phone">手机扬声器</string>
+    <string name="jam_section_title">Mona Jam</string>
+    <string name="jam_section_subtitle">一起听歌并共建播放队列</string>
+    <string name="jam_start">发起 Jam</string>
+    <string name="jam_join">加入 Jam</string>
+    <string name="jam_indicator_format">Jam · %1$d 人在听</string>
+    <string name="jam_sheet_title">Mona Jam</string>
+    <string name="jam_sheet_host_subtitle">正在主持实时会话</string>
+    <string name="jam_sheet_guest_remote_subtitle">仅远程控制</string>
+    <string name="jam_sheet_guest_listen_subtitle">正在此设备收听</string>
+    <string name="jam_code_label">会话代码</string>
+    <string name="jam_copy_code">复制代码</string>
+    <string name="jam_share_link">分享链接</string>
+    <string name="jam_code_copied">已复制 Jam 代码</string>
+    <string name="jam_participants_header">正在收听 (%1$d)</string>
+    <string name="jam_host_badge">房主</string>
+    <string name="jam_allow_guest_control">允许访客控制播放</string>
+    <string name="jam_allow_guest_control_subtitle">访客可以暂停、切歌和拖动进度，所有人均可添加歌曲到队列。</string>
+    <string name="jam_end">结束 Jam</string>
+    <string name="jam_leave">离开 Jam</string>
+    <string name="jam_join_title">加入 Jam</string>
+    <string name="jam_join_hint">输入 6 位代码或粘贴 mona://jam 链接</string>
+    <string name="jam_join_code_placeholder">482917</string>
+    <string name="jam_mode_remote_title">仅远程控制</string>
+    <string name="jam_mode_remote_subtitle">控制房主设备并向共享队列添加歌曲</string>
+    <string name="jam_mode_listen_title">在此设备收听</string>
+    <string name="jam_mode_listen_subtitle">在你的手机上同步流式播放并自动校准延迟</string>
+    <string name="jam_join_confirm">加入会话</string>
+    <string name="jam_session_ended">Jam 会话已结束</string>
+    <string name="jam_invalid_code">请输入有效的 6 位 Jam 代码</string>
+    <string name="jam_not_found">未找到 Jam 会话或会话已结束</string>
+    <string name="jam_switch_mode_remote">切换为仅远程控制</string>
+    <string name="jam_switch_mode_listen">切换为在此设备收听</string>
+    <string name="jam_active_pill">Jam · %1$d 人在听</string>
+    <string name="jam_title">Mona Jam</string>
+    <string name="jam_guest_mode_label">收听模式</string>
+    <string name="jam_mode_listen_short">本机收听</string>
+    <string name="jam_mode_remote_short">仅遥控</string>
+    <string name="jam_role_host">房主</string>
+    <string name="jam_role_listening">正在本机收听</string>
+    <string name="jam_role_remote">远程控制</string>
+    <string name="jam_end_session">结束 Jam</string>
+    <string name="jam_leave_session">离开 Jam</string>
+    <string name="jam_join_subtitle">输入 6 位代码或 mona://jam 链接</string>
+    <string name="jam_code_input_label">Jam 代码或链接</string>
+    <string name="jam_join_button">加入会话</string>
+    <string name="settings_last_crash_title">上次崩溃报告</string>
+    <string name="settings_last_crash_subtitle">发生意外关闭后自动保存</string>
+    <string name="settings_last_crash_copy">复制日志</string>
+    <string name="settings_last_crash_clear">清除</string>
+    <string name="settings_last_crash_copied">已复制崩溃日志</string>
+
+    <!-- Mona 0.9.5 -->
+    <string name="player_about_folder">文件夹</string>
+    <string name="settings_language">语言</string>
+    <string name="language_system_default">跟随系统</string>
+    <string name="settings_crossfade_off">关闭</string>
+    <string name="settings_rescan_drive">重新扫描 Google Drive</string>
+    <string name="settings_rescan_drive_subtitle">扫描 Music 文件夹和共享快捷方式中的新曲目</string>
+    <string name="settings_rescan_drive_connect_subtitle">连接 Google Drive 以同步你的云端音乐库</string>
+    <string name="settings_rescan_drive_syncing">正在扫描 Google Drive…</string>
+    <string name="settings_mona_loader_guide">Mona Loader 指南</string>
+    <string name="settings_mona_loader_guide_subtitle">下载曲目、歌词和封面到 Google Drive</string>
+
+    <string name="guide_next">下一步</string>
+    <string name="guide_open_github">在 GitHub 上打开</string>
+    <string name="guide_copy_prompt">复制提示词</string>
+    <string name="guide_prompt_copied">已复制提示词</string>
+    <string name="guide_copied_generic">已复制到剪贴板</string>
+    <string name="guide_open_link">打开链接</string>
+
+    <string name="guide_slide1_title">你的音乐保存在 Google Drive</string>
+    <string name="guide_slide1_body">Mona 直接从你的 Google Drive / Music 文件夹流式播放，包括音频文件、内嵌封面、同步 .lrc 歌词、艺人头像和歌单。</string>
+    <string name="guide_slide1_desktop_title">推荐：Google Drive 桌面版</string>
+    <string name="guide_slide1_desktop_body">在 Windows 或 macOS 上安装 Google Drive for Desktop，让云端 Music 文件夹像本地磁盘一样使用。下载到其中的任何文件都会自动同步到 Mona。</string>
+
+    <string name="guide_slide2_title">使用 AI 助手一键配置</string>
+    <string name="guide_slide2_body">通过 Antigravity、Claude Code、Codex 或其他终端/桌面 AI 客户端自动安装 mona-loader，并将歌曲、专辑或 Spotify CSV 歌单直接下载到你的 Music 文件夹。</string>
+    <string name="guide_slide2_prompt_text">请克隆或查看 https://github.com/ookutoimasu/mona/tree/main/tools/mona-loader，按需安装 Python 依赖和 ffmpeg，将 MONA_MUSIC_DIR 设置为我的 Google Drive Music 文件夹，并帮我把歌曲、专辑和歌词下载到 Mona。</string>
+
+    <string name="guide_slide3_title">免费 CLI AI 助手</string>
+    <string name="guide_slide3_step1">按需安装 Node.js，创建一个文件夹（例如 Downloads/mona_loader）并在其中打开终端。</string>
+    <string name="guide_slide3_step2">运行下方任意免费 CLI 助手，登录免费套餐并授权访问。</string>
+    <string name="guide_slide3_step3">粘贴第 2 页的提示词 — 助手将自动配置 mona-loader 并下载你的音乐。</string>
+
+    <string name="guide_slide4_title">桌面工具与 Telegram 机器人</string>
+    <string name="guide_slide4_body">不想使用终端？你也可以用“Nova Video Saver”扩展从 YouTube 获取音频，或使用 Telegram 机器人。</string>
+    <string name="guide_slide4_nova_subtitle">桌面下载器（GitHub v1.10 发布版）</string>
+    <string name="guide_slide4_bot_youtube">YouTube Music 下载器</string>
+    <string name="guide_slide4_bot_yandex">Yandex Music 下载器</string>
+    <string name="guide_slide4_tip">将下载好的音频文件放入你的 Google Drive / Music 文件夹，然后在 Mona 设置中点击“重新扫描 Google Drive”。</string>
+
+    <string name="share_add_to_mona_instructions">添加到 Mona：\n1. 在 Google Drive 中打开链接\n2. 点击 ⋮ → 整理 → 添加快捷方式\n3. 选择你的 Music 文件夹\n4. 在 Mona 中：设置 → %1$s</string>
+
+    <string name="toast_offline_enabled">离线模式已开启</string>
+    <string name="toast_offline_disabled">离线模式已关闭</string>
+
+    <string name="drive_full_rescan">完全重新扫描</string>
+    <string name="drive_sync_up_to_date">曲库已是最新</string>
+    <string name="drive_sync_delta_added">+%1$d 新增</string>
+    <string name="drive_sync_delta_updated">%1$d 更新</string>
+    <string name="drive_sync_delta_removed">-%1$d 移除</string>
+    <string name="drive_sync_checking_changes">正在检查 Google Drive 更改…</string>
+
+    <!-- Mona 0.9.7 -->
+    <string name="drive_sync_artist_portraits">正在同步艺人头像…</string>
+    <string name="settings_show_incomplete_albums">显示不完整专辑</string>
+    <string name="settings_show_incomplete_albums_subtitle">在“音乐库 → 专辑”中显示部分曲目和单曲专辑</string>
+    <string name="library_incomplete_albums_hidden_title">不完整专辑已隐藏</string>
+    <string name="library_incomplete_albums_hidden_subtitle">当前曲库中只有部分曲目或单曲专辑。你可以在设置中开启显示。</string>
+    <string name="library_open_settings_action">打开设置</string>
+    <string name="settings_restart_track_on_previous">按“上一首”重播当前曲目</string>
+    <string name="settings_restart_track_on_previous_subtitle">播放超过 3.5 秒后点击“上一首”将从头播放，而不是切回上一首</string>
+</resources>

@@ -253,6 +253,7 @@ object Mp4AtomMetadataParser {
         var album: String? = null
         var albumArtist: String? = null
         var trackNumber: Int? = null
+        var trackTotal: Int? = null
         var year: Int? = null
         var durationMs = 0L
         var lyrics: String? = null
@@ -326,9 +327,15 @@ object Mp4AtomMetadataParser {
                             "\u00A9lyr" -> if (lyrics == null) {
                                 lyrics = decodeTextPayload(payload, dataType)
                             }
-                            "trkn" -> if (trackNumber == null && payload.size >= 4) {
-                                val trk = ((payload[2].toInt() and 0xFF) shl 8) or (payload[3].toInt() and 0xFF)
-                                if (trk in 1..9999) trackNumber = trk
+                            "trkn" -> if (payload.size >= 4) {
+                                if (trackNumber == null) {
+                                    val trk = ((payload[2].toInt() and 0xFF) shl 8) or (payload[3].toInt() and 0xFF)
+                                    if (trk in 1..9999) trackNumber = trk
+                                }
+                                if (trackTotal == null && payload.size >= 6) {
+                                    val total = ((payload[4].toInt() and 0xFF) shl 8) or (payload[5].toInt() and 0xFF)
+                                    if (total in 1..99) trackTotal = total
+                                }
                             }
                             "covr" -> if (coverBytes == null && payload.size > 32 && payload.size <= MAX_MOOV_FETCH_BYTES) {
                                 coverBytes = payload
@@ -390,6 +397,7 @@ object Mp4AtomMetadataParser {
             album = album,
             albumArtist = albumArtist ?: resolvedArtist,
             trackNumber = trackNumber,
+            trackTotal = trackTotal,
             year = year,
             durationMs = durationMs,
             lyrics = lyrics,

@@ -53,7 +53,8 @@ class MonoPlaybackService : MediaSessionService() {
                 CMD_SET_AUDIO_TRANSITIONS -> {
                     val smoothFade = args.getBoolean(ARG_SMOOTH_FADE, true)
                     val crossfadeSec = args.getInt(ARG_CROSSFADE_SECONDS, 0)
-                    audioEngine?.updateSettings(smoothFade, crossfadeSec)
+                    val restartOnPrev = args.getBoolean(ARG_RESTART_TRACK_ON_PREVIOUS, false)
+                    audioEngine?.updateSettings(smoothFade, crossfadeSec, restartOnPrev)
                     Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                 }
                 CMD_SET_REMOTE_CAST_STATE -> {
@@ -145,6 +146,7 @@ class MonoPlaybackService : MediaSessionService() {
         const val CMD_SET_AUDIO_TRANSITIONS = "com.example.mono.SET_AUDIO_TRANSITIONS"
         const val ARG_SMOOTH_FADE = "smooth_fade"
         const val ARG_CROSSFADE_SECONDS = "crossfade_seconds"
+        const val ARG_RESTART_TRACK_ON_PREVIOUS = "restart_track_on_previous"
 
         const val CMD_SET_REMOTE_CAST_STATE = "com.example.mono.SET_REMOTE_CAST_STATE"
         const val ARG_REMOTE_ACTIVE = "remote_active"

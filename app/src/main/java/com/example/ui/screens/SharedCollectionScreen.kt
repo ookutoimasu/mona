@@ -473,6 +473,7 @@ fun SharedCollectionPreviewOverlay(
                         Text(
                             text = when (manifest?.kind) {
                                 SharedCollectionKind.ALBUM -> stringResource(R.string.share_badge_album)
+                                SharedCollectionKind.TRACK -> stringResource(R.string.share_badge_track)
                                 else -> stringResource(R.string.share_badge_playlist)
                             },
                             style = MaterialTheme.typography.titleMedium,
@@ -547,10 +548,10 @@ fun SharedCollectionPreviewOverlay(
                         val totalDurationMs = manifest.items.sumOf { it.durationMs.coerceAtLeast(0L) }
 
                         item(key = "shared_hero") {
-                            val badgeLabel = if (manifest.kind == SharedCollectionKind.ALBUM) {
-                                stringResource(R.string.share_badge_album)
-                            } else {
-                                stringResource(R.string.share_badge_playlist)
+                            val badgeLabel = when (manifest.kind) {
+                                SharedCollectionKind.ALBUM -> stringResource(R.string.share_badge_album)
+                                SharedCollectionKind.TRACK -> stringResource(R.string.share_badge_track)
+                                SharedCollectionKind.PLAYLIST -> stringResource(R.string.share_badge_playlist)
                             }
                             Column(
                                 modifier = Modifier
@@ -571,10 +572,10 @@ fun SharedCollectionPreviewOverlay(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        imageVector = if (manifest.kind == SharedCollectionKind.ALBUM) {
-                                            Icons.Outlined.Album
-                                        } else {
-                                            Icons.Outlined.QueueMusic
+                                        imageVector = when (manifest.kind) {
+                                            SharedCollectionKind.ALBUM -> Icons.Outlined.Album
+                                            SharedCollectionKind.TRACK -> Icons.Rounded.MusicNote
+                                            SharedCollectionKind.PLAYLIST -> Icons.Outlined.QueueMusic
                                         },
                                         contentDescription = manifest.name,
                                         tint = glass.textPrimary,

@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -76,6 +77,7 @@ import com.example.ui.designsystem.GlassMenuEntry
 import com.example.ui.designsystem.LiquidGlassPopoverMenu
 import com.example.ui.components.MonaLogoMark
 import com.example.ui.designsystem.LiquidGlassSurface
+import com.example.ui.designsystem.LiquidInkButton
 import com.example.ui.designsystem.MonoCleanCover
 import com.example.ui.designsystem.PlaylistCollageCover
 import com.example.ui.theme.LocalMonoGlass
@@ -179,12 +181,14 @@ fun LibraryScreen(
     currentTrackId: String?,
     isPlaying: Boolean,
     monochromeCovers: Boolean,
+    showIncompleteAlbums: Boolean = false,
     offlineMode: Boolean,
     downloadProgressMap: Map<String, TrackDownloadProgress>,
     bottomPadding: Dp,
     onSelectFilter: (LibraryFilter) -> Unit,
     onSelectSort: (LibrarySortOption) -> Unit,
     onToggleGridView: () -> Unit,
+    onOpenSettings: () -> Unit = {},
     onOpenDetail: (DetailTarget) -> Unit,
     onLongPressEntity: (ContextSheetTarget) -> Unit,
     onImportFiles: () -> Unit,
@@ -279,6 +283,9 @@ fun LibraryScreen(
             LibrarySortOption.ALPHABETICAL -> albums.sortedBy { it.name.lowercase() }
         }
         base.sortedByDescending { it.isPinned }
+    }
+    val visibleAlbums = remember(sortedAlbums, showIncompleteAlbums) {
+        if (showIncompleteAlbums) sortedAlbums else sortedAlbums.filter { it.isComplete || it.isPinned }
     }
     val sortedFolders = remember(folders, sortOption) {
         val base = when (sortOption) {
@@ -461,20 +468,77 @@ fun LibraryScreen(
                 }
 
                 LibraryFilter.ALBUMS -> {
-                    val entries = sortedAlbums.map { album ->
-                        LibraryCardData(
-                            id = "album_${album.name}",
-                            title = album.name,
-                            subtitle = "Album · ${album.artist}",
-                            coverPaths = listOfNotNull(album.coverPath),
-                            isLikedSongs = false,
-                            isPinned = album.isPinned,
-                            isCircular = false,
-                            target = DetailTarget.AlbumDetail(album.name, album.artist),
-                            contextTarget = ContextSheetTarget.Album(album.name, album.artist),
-                        )
+                    if (albums.isNotEmpty() && visibleAlbums.isEmpty()) {
+                        item(key = "incomplete_albums_hidden_hint") {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp, vertical = 28.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                LiquidGlassSurface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(24.dp),
+                                    cornerRadius = 24.dp,
+                                    level = GlassLevel.Base,
+                                    useBackdropBlur = false,
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 20.dp, vertical = 24.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.library_incomplete_albums_hidden_title),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = glass.textPrimary,
+                                            textAlign = TextAlign.Center,
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.library_incomplete_albums_hidden_subtitle),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = glass.textSecondary,
+                                            textAlign = TextAlign.Center,
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        LiquidInkButton(
+                                            onClick = onOpenSettings,
+                                            minHeight = 48.dp,
+                                            horizontalPadding = 22.dp,
+                                            testTag = "library_incomplete_albums_open_settings_btn",
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.library_open_settings_action),
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = if (glass.isOledDark) OledBlack else Color.White,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        val entries = visibleAlbums.map { album ->
+                            LibraryCardData(
+                                id = "album_${album.albumKey}",
+                                title = album.name,
+                                subtitle = "Album · ${album.artist}",
+                                coverPaths = listOfNotNull(album.coverPath),
+                                isLikedSongs = false,
+                                isPinned = album.isPinned,
+                                isCircular = false,
+                                target = DetailTarget.AlbumDetail(album.name, album.artist),
+                                contextTarget = ContextSheetTarget.Album(album.name, album.artist),
+                            )
+                        }
+                        libraryEntityItems(entries, isGridView, monochromeCovers, onOpenDetail, onLongPressEntity)
                     }
-                    libraryEntityItems(entries, isGridView, monochromeCovers, onOpenDetail, onLongPressEntity)
                 }
 
                 LibraryFilter.FOLDERS -> {

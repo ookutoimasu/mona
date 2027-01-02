@@ -51,6 +51,10 @@ class CrossfadeAudioEngine(
     var crossfadeSeconds: Int = 0
         private set
 
+    @Volatile
+    var restartTrackOnPrevious: Boolean = false
+        private set
+
     private val media3AudioAttributes = AudioAttributes.Builder()
         .setUsage(C.USAGE_MEDIA)
         .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
@@ -161,9 +165,14 @@ class CrossfadeAudioEngine(
         .setHandleAudioBecomingNoisy(true)
         .build()
 
-    fun updateSettings(smoothFade: Boolean, crossfadeSec: Int) {
+    fun updateSettings(
+        smoothFade: Boolean,
+        crossfadeSec: Int,
+        restartOnPrevious: Boolean = this.restartTrackOnPrevious,
+    ) {
         smoothFadeEnabled = smoothFade
         crossfadeSeconds = crossfadeSec.coerceIn(0, 5)
+        restartTrackOnPrevious = restartOnPrevious
         if (crossfadeSeconds == 0 && isCrossfading) {
             cancelCrossfadeAndRestoreActive()
         }
@@ -342,7 +351,7 @@ class CrossfadeAudioEngine(
                 return
             }
             fadeJob = scope.launch {
-                rampVolume(delegate, startVol, 0f, 220L)
+                rampVolume(delegate, startVol, 0f, 150L)
                 delegate.pause()
                 delegate.volume = targetFullVolume()
             }
@@ -357,7 +366,34 @@ class CrossfadeAudioEngine(
         }
 
         override fun seekToPrevious() {
-            smoothSkip { super.seekToPrevious() }
+            val action = TrackSkipPolicy.decidePreviousAction(
+                positionMs = delegate.currentPosition.coerceAtLeast(0L),
+                currentIndex = delegate.currentMediaItemIndex,
+                queueSize = delegate.mediaItemCount,
+                hasPreviousMediaItem = delegate.hasPreviousMediaItem(),
+                repeatAll = delegate.repeatMode == Player.REPEAT_MODE_ALL,
+                forcePrevious = false,
+                restartTrackOnPrevious = restartTrackOnPrevious,
+            )
+            when (action) {
+                TrackSkipPolicy.PreviousAction.GO_TO_PREVIOUS -> {
+                    smoothSkip {
+                        if (delegate.hasPreviousMediaItem()) {
+                            super.seekToPreviousMediaItem()
+                        } else if (delegate.currentMediaItemIndex > 0) {
+                            super.seekTo(delegate.currentMediaItemIndex - 1, 0L)
+                        }
+                    }
+                }
+                TrackSkipPolicy.PreviousAction.WRAP_TO_LAST -> {
+                    if (delegate.mediaItemCount > 0) {
+                        smoothSkip { super.seekTo(delegate.mediaItemCount - 1, 0L) }
+                    }
+                }
+                TrackSkipPolicy.PreviousAction.RESTART_CURRENT -> {
+                    super.seekTo(0L)
+                }
+            }
         }
 
         override fun seekToPreviousMediaItem() {
@@ -394,11 +430,12 @@ class CrossfadeAudioEngine(
                 performSeek()
                 return
             }
-            val startVol = delegate.volume
+            // Execute track seek synchronously so Media3 MediaController and UI state advance
+            // immediately and rapid consecutive skips never cancel or drop track changes.
+            delegate.volume = 0.02f
+            performSeek()
             fadeJob = scope.launch {
-                rampVolume(delegate, startVol, 0f, 170L)
-                performSeek()
-                rampVolume(delegate, 0f, targetFullVolume(), 220L)
+                rampVolume(delegate, 0.02f, targetFullVolume(), 180L)
             }
         }
     }

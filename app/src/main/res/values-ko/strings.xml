@@ -1,0 +1,469 @@
+<resources>
+    <string name="app_name">Mona</string>
+    <string name="notification_channel_name">Mona 재생</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">홈</string>
+    <string name="nav_search">검색</string>
+    <string name="nav_library">보관함</string>
+
+    <!-- Filters & Tabs -->
+    <string name="filter_all">전체</string>
+    <string name="filter_songs">곡</string>
+    <string name="filter_artists">아티스트</string>
+    <string name="filter_albums">앨범</string>
+    <string name="filter_playlists">플레이리스트</string>
+    <string name="filter_folders">폴더</string>
+    <string name="filter_downloaded">다운로드됨</string>
+    <string name="library_liked_songs">좋아요 표시한 곡</string>
+    <string name="library_sort">정렬</string>
+    <string name="library_empty_section">아직 항목이 없습니다</string>
+    <string name="library_create_sheet_title">만들기</string>
+    <string name="library_create_playlist_title">플레이리스트</string>
+    <string name="library_create_playlist_subtitle">원하는 곡으로 플레이리스트 만들기</string>
+    <string name="library_import_files_title">파일 가져오기</string>
+    <string name="library_import_files_subtitle">기기에서 MP3, FLAC 또는 M4A 트랙 추가</string>
+    <string name="library_import_folder_title">폴더 가져오기</string>
+    <string name="library_import_folder_subtitle">휴대전화의 음악 폴더 스캔</string>
+
+    <!-- Actions & Controls -->
+    <string name="action_import_files">오디오 파일 가져오기</string>
+    <string name="action_import_folder">폴더 가져오기</string>
+    <string name="action_create_playlist">플레이리스트 만들기</string>
+    <string name="action_play_pause">재생 또는 일시정지</string>
+    <string name="action_shuffle">셔플</string>
+    <string name="action_next_track">다음 트랙</string>
+    <string name="action_prev_track">이전 트랙</string>
+    <string name="action_like">좋아요</string>
+    <string name="action_repeat">반복</string>
+    <string name="action_queue">재생목록</string>
+    <string name="action_lyrics">가사</string>
+    <string name="action_devices">기기</string>
+    <string name="action_back">뒤로</string>
+    <string name="action_clear">지우기</string>
+    <string name="action_edit">편집</string>
+    <string name="action_done">완료</string>
+    <string name="action_reorder">순서 변경</string>
+    <string name="action_remove_count">제거 (%1$d)</string>
+    <string name="action_select_all">전체 선택</string>
+    <string name="action_cancel">취소</string>
+    <string name="action_save">저장</string>
+    <string name="action_create">만들기</string>
+    <string name="action_reset">초기화</string>
+    <string name="action_timer">타이머</string>
+    <string name="action_more_options">더보기</string>
+    <string name="action_collapse_player">플레이어 접기</string>
+    <string name="action_theme_toggle">테마 전환</string>
+    <string name="action_offline_toggle">오프라인 모드</string>
+    <string name="action_monochrome_covers">흑백 커버</string>
+
+    <!-- Menus -->
+    <string name="menu_play_next">바로 다음 재생</string>
+    <string name="menu_add_to_queue">재생목록에 추가</string>
+    <string name="menu_add_to_playlist">플레이리스트에 추가</string>
+    <string name="menu_go_to_album">앨범으로 이동</string>
+    <string name="menu_go_to_artist">아티스트로 이동</string>
+    <string name="menu_track_info">트랙 정보</string>
+    <string name="menu_sleep_timer">취침 타이머</string>
+    <string name="menu_remove_from_playlist">플레이리스트에서 제거</string>
+    <string name="menu_remove_from_library">보관함에서 제거</string>
+    <string name="menu_rename_playlist">플레이리스트 이름 변경</string>
+    <string name="menu_delete_playlist">플레이리스트 삭제</string>
+
+    <!-- Home, Search & Detail -->
+    <string name="home_recently_played">최근 재생한 항목</string>
+    <string name="home_recently_added">최근 추가된 항목</string>
+    <string name="home_all_songs">모든 곡</string>
+    <string name="search_placeholder">곡, 아티스트, 앨범, 폴더 검색…</string>
+    <string name="search_recent_title">최근 검색어</string>
+    <string name="search_browse_title">보관함 둘러보기</string>
+    <string name="search_no_results">“%1$s” 검색 결과가 없습니다</string>
+    <string name="detail_empty_tracks">이 컬렉션에 아직 곡이 없습니다</string>
+
+    <!-- Playlists -->
+    <string name="playlist_add_to_title">플레이리스트에 추가</string>
+    <string name="playlist_new">새 플레이리스트</string>
+    <string name="playlist_none_yet">플레이리스트가 아직 없습니다</string>
+    <string name="playlist_create_title">플레이리스트 이름을 입력하세요</string>
+    <string name="playlist_details_title">이름 및 세부 정보</string>
+    <string name="playlist_name_label">이름</string>
+    <string name="playlist_name_hint">플레이리스트 이름</string>
+    <string name="playlist_description_label">설명</string>
+    <string name="playlist_description_hint">선택 설명 추가</string>
+    <string name="playlist_change_cover">플레이리스트 커버 변경</string>
+    <string name="playlist_add_songs_cta">+ 이 플레이리스트에 추가</string>
+    <string name="playlist_add_songs_title">이 플레이리스트에 추가</string>
+    <string name="playlist_add_songs_search">어떤 곡을 추가할까요?</string>
+    <string name="playlist_edit_title">플레이리스트 편집</string>
+    <string name="playlist_select">선택</string>
+    <string name="playlist_delete_confirm_prompt">이 플레이리스트를 영구적으로 삭제할까요?</string>
+    <string name="playlist_delete_confirm">“%1$s”을(를) 삭제할까요?</string>
+    <string name="detail_badge_playlist">플레이리스트</string>
+    <string name="detail_badge_folder">폴더</string>
+    <string name="action_delete">삭제</string>
+    <string name="action_remove">제거</string>
+    <string name="action_close">닫기</string>
+    <string name="action_share">공유</string>
+    <string name="action_download">다운로드</string>
+    <string name="action_cancel_download">다운로드 취소</string>
+    <string name="action_remove_download">다운로드 제거</string>
+    <string name="action_downloaded">다운로드됨</string>
+    <string name="action_retry">다시 시도</string>
+    <string name="action_import_lrc">.lrc 가져오기</string>
+    <string name="action_copy">복사</string>
+    <string name="action_see_more">…더 보기</string>
+    <string name="action_show_less">접기</string>
+    <string name="menu_pin_playlist">플레이리스트 고정</string>
+    <string name="menu_unpin_playlist">플레이리스트 고정 해제</string>
+    <string name="menu_pin_album">앨범 고정</string>
+    <string name="menu_unpin_album">앨범 고정 해제</string>
+    <string name="menu_pin_folder">폴더 고정</string>
+    <string name="menu_unpin_folder">폴더 고정 해제</string>
+    <string name="menu_add_to_other_playlist">다른 플레이리스트에 추가</string>
+    <string name="player_about_track">트랙 정보</string>
+    <string name="player_about_album">앨범</string>
+    <string name="player_about_artist">아티스트</string>
+    <string name="player_about_year_track">발매</string>
+    <string name="player_about_source">폴더</string>
+    <string name="player_about_audio">오디오</string>
+    <string name="lyrics_card_empty">가사를 찾을 수 없습니다</string>
+    <string name="lyrics_searching">가사 검색 중…</string>
+    <string name="lyrics_offline_hint">오프라인 모드가 켜져 있습니다. 온라인으로 동기화 가사를 찾거나 로컬 .lrc 파일을 가져오세요.</string>
+    <string name="action_expand_lyrics">가사 펼치기</string>
+
+    <!-- Empty & Import States -->
+    <string name="empty_library_title">보관함이 비어 있습니다</string>
+    <string name="empty_library_subtitle">기기에서 MP3, FLAC, M4A, OGG 또는 WAV 오디오를 가져오세요. 태그, 커버 아트 및 내장 가사가 자동으로 읽힙니다.</string>
+    <string name="import_reading_tags">태그와 앨범 아트 읽는 중…</string>
+
+    <!-- Queue & Sleep Timer -->
+    <string name="queue_title">재생목록</string>
+    <string name="queue_now_playing">지금 재생 중</string>
+    <string name="queue_up_next">다음 재생</string>
+    <string name="queue_empty">재생목록이 비어 있습니다</string>
+    <string name="queue_swipe_like_added">좋아요 표시한 곡에 추가됨</string>
+    <string name="queue_swipe_like_removed">좋아요 표시한 곡에서 제거됨</string>
+    <string name="queue_swipe_removed">재생목록에서 제거됨</string>
+    <string name="sleep_timer_title">취침 타이머</string>
+    <string name="sleep_timer_off">꺼짐</string>
+    <string name="sleep_timer_15m">15분</string>
+    <string name="sleep_timer_30m">30분</string>
+    <string name="sleep_timer_45m">45분</string>
+    <string name="sleep_timer_60m">60분</string>
+    <string name="sleep_timer_end_of_track">현재 트랙 종료 시</string>
+    <string name="sleep_timer_active">%1$s 남음</string>
+
+    <!-- Devices -->
+    <string name="devices_title">기기</string>
+    <string name="devices_subtitle">오디오 출력 및 무선 재생</string>
+    <string name="devices_this_phone">이 휴대전화</string>
+    <string name="devices_active_output">현재 출력: %1$s</string>
+    <string name="devices_bluetooth_settings">Bluetooth 및 오디오 출력</string>
+    <string name="devices_stage2_title">Wi-Fi Connect 및 Google Cast</string>
+    <string name="devices_stage2_desc">기기 간 재생 동기화 및 스피커·Google TV 캐스팅을 지원합니다.</string>
+
+    <!-- Lyrics -->
+    <string name="lyrics_title">가사</string>
+    <string name="lyrics_empty_title">가사를 찾을 수 없습니다</string>
+    <string name="lyrics_empty_subtitle">LRCLIB에서 온라인 검색을 다시 시도하거나 로컬 .lrc 파일을 가져오세요.</string>
+
+    <!-- Google Drive -->
+    <string name="drive_connect_title">Google Drive 연결</string>
+    <string name="drive_connect_subtitle">Drive에서 바로 스트리밍하고 플레이리스트와 좋아요를 동기화하며 오프라인 감상을 위해 앨범을 저장하세요.</string>
+    <string name="drive_client_id_label">OAuth 클라이언트 ID (Android)</string>
+    <string name="drive_client_id_placeholder">1234567890-xxxx.apps.googleusercontent.com</string>
+    <string name="drive_sign_in_google">Google로 로그인</string>
+    <string name="drive_sign_out">로그아웃</string>
+    <string name="drive_advanced_title">고급</string>
+    <string name="drive_custom_client_id_hint">선택 사항 — 비워 두면 Mona 내장 클라이언트 ID를 사용합니다</string>
+    <string name="drive_setup_guide_title">설정 가이드</string>
+    <string name="drive_setup_steps">1. Google Cloud Console → API 및 서비스에서 Google Drive API를 사용 설정하세요.\n2. OAuth 동의 화면을 구성하고 본인을 테스트 사용자로 추가하세요.\n3. 사용자 인증 정보에서 아래 패키지 이름과 SHA-1 지문으로 Android용 OAuth 클라이언트 ID를 만드세요.\n4. 생성된 클라이언트 ID를 위에 붙여넣고 Google로 로그인을 탭하세요.</string>
+    <string name="drive_setup_custom_uri_reminder">중요: Google Cloud Console의 Android OAuth 클라이언트 ID → 고급 설정에서 “맞춤 URI 스키마 사용”을 반드시 체크하세요.</string>
+    <string name="drive_field_package_name">패키지 이름</string>
+    <string name="drive_field_sha1">APK SHA-1 지문</string>
+    <string name="drive_field_redirect_uri">리디렉션 URI</string>
+    <string name="drive_field_scopes">OAuth 범위</string>
+    <string name="drive_music_folder_label">음악 폴더</string>
+    <string name="drive_change_folder_hint">탭하여 폴더 찾아보기 및 선택</string>
+    <string name="drive_choose_folder">Drive 폴더 선택</string>
+    <string name="drive_select_folder">폴더 선택</string>
+    <string name="drive_no_subfolders">이 디렉터리에 하위 폴더가 없습니다</string>
+    <string name="drive_open_in_google_drive">Google Drive에서 열기</string>
+    <string name="drive_library_sync_title">클라우드 보관함</string>
+    <string name="drive_sync_action">Google Drive와 동기화</string>
+    <string name="drive_load_library_action">Drive에서 보관함 불러오기</string>
+    <string name="drive_sync_explanation">동기화는 플레이리스트, 좋아요 곡, 고정 항목을 _app/library.json에 양방향 병합합니다. 보관함 불러오기는 클라우드 스냅샷을 가져옵니다.</string>
+    <string name="drive_status_connected">연결됨</string>
+    <string name="drive_status_syncing">동기화 중…</string>
+
+    <!-- Track Info -->
+    <string name="track_info_title">트랙 정보</string>
+    <string name="track_info_field_title">제목</string>
+    <string name="track_info_field_artist">아티스트</string>
+    <string name="track_info_field_album">앨범</string>
+    <string name="track_info_field_format">형식</string>
+    <string name="track_info_field_duration">길이</string>
+    <string name="track_info_field_size">파일 크기</string>
+    <string name="track_info_field_folder">폴더</string>
+    <string name="track_info_field_file">파일 이름</string>
+    <string name="track_info_field_status">상태</string>
+    <string name="track_info_status_offline">오프라인 (기기 저장됨)</string>
+    <string name="track_info_status_cloud">Google Drive (클라우드)</string>
+
+    <!-- Settings -->
+    <string name="settings_title">설정</string>
+    <string name="settings_section_appearance">화면</string>
+    <string name="settings_section_library">보관함 및 가져오기</string>
+    <string name="settings_section_lyrics">가사</string>
+    <string name="settings_section_playback">재생</string>
+    <string name="settings_section_storage">저장공간</string>
+    <string name="settings_theme_label">테마</string>
+    <string name="settings_theme_white_studio">화이트</string>
+    <string name="settings_theme_oled_black">블랙</string>
+    <string name="settings_monochrome_subtitle">모든 앨범 커버를 부드럽게 흑백으로 변환</string>
+    <string name="settings_rescan_library">로컬 보관함 다시 스캔</string>
+    <string name="settings_rescan_subtitle">가져온 파일의 태그와 커버 새로고침</string>
+    <string name="settings_google_drive">Google Drive</string>
+    <string name="settings_google_drive_disconnected">Google Drive 음악 보관함 연결</string>
+    <string name="settings_lyrics_auto_fetch">가사 자동 가져오기 (LRCLIB)</string>
+    <string name="settings_lyrics_auto_fetch_subtitle">온라인에서 동기화 가사를 자동으로 찾아 오프라인 저장</string>
+    <string name="settings_lyrics_drive_sync">가사 캐시를 Google Drive에 동기화</string>
+    <string name="settings_lyrics_drive_sync_subtitle">가져온 .lrc 파일을 _app/lyrics/에 백업</string>
+    <string name="settings_lyrics_clear_cache">가사 캐시 지우기</string>
+    <string name="settings_lyrics_clear_cache_subtitle">이 기기에 저장된 오프라인 가사 삭제</string>
+    <string name="settings_smooth_fade">일시정지 및 건너뛰기 부드러운 페이드</string>
+    <string name="settings_smooth_fade_subtitle">일시정지, 재개 및 트랙 이동 시 부드러운 볼륨 전환</string>
+    <string name="settings_crossfade">크로스페이드</string>
+    <string name="settings_crossfade_subtitle">한 곡의 끝과 다음 곡의 시작을 자연스럽게 연결</string>
+    <string name="settings_offline_subtitle">다운로드되지 않은 클라우드 곡을 비활성화하고 오프라인만 재생</string>
+    <string name="settings_storage_offline_downloads">오프라인 다운로드</string>
+    <string name="settings_storage_covers_lyrics">커버 및 가사 캐시</string>
+    <string name="settings_storage_db">보관함 데이터베이스</string>
+    <string name="settings_remove_all_downloads">모든 다운로드 삭제</string>
+    <string name="settings_remove_downloads_confirm_title">모든 다운로드를 삭제할까요?</string>
+    <string name="settings_remove_downloads_confirm_body">이 기기의 오프라인 오디오 파일을 모두 삭제합니다. Google Drive 원본 파일은 삭제되지 않습니다.</string>
+    <string name="settings_clear_covers_lyrics">커버 및 가사 캐시 지우기</string>
+    <string name="settings_reset_library">보관함 초기화</string>
+    <string name="settings_reset_library_subtitle">모든 트랙, 플레이리스트 및 캐시 삭제</string>
+    <string name="settings_reset_confirm_title">보관함을 초기화할까요?</string>
+    <string name="settings_reset_confirm_body">Mona에서 가져온 모든 트랙, 플레이리스트, 오프라인 다운로드 및 캐시된 아트워크를 제거합니다. 기기나 Google Drive의 원본 파일은 삭제되지 않습니다.</string>
+
+    <!-- Sort Options -->
+    <string name="sort_recently_played">최근 재생순</string>
+    <string name="sort_recently_added">최근 추가순</string>
+    <string name="sort_alphabetical">이름순</string>
+
+    <!-- TV Cast & Devices Sheet -->
+    <string name="devices_section_current">현재 기기</string>
+    <string name="devices_section_wifi">Wi-Fi TV 및 스피커</string>
+    <string name="devices_section_phone_bt">이 휴대전화 및 Bluetooth</string>
+    <string name="devices_tv_volume">TV 볼륨</string>
+    <string name="devices_disconnect">연결 해제</string>
+    <string name="devices_refresh">새로고침</string>
+    <string name="devices_scanning">Wi-Fi 네트워크 스캔 중…</string>
+    <string name="devices_none_found">이 Wi-Fi 네트워크에서 TV나 스피커를 찾을 수 없습니다</string>
+    <string name="devices_wifi_hint">휴대전화와 TV가 같은 Wi-Fi 네트워크에 연결되어 있는지 확인하세요.</string>
+    <string name="devices_protocol_cast">Google Cast</string>
+    <string name="devices_protocol_dlna">Wi-Fi TV</string>
+    <string name="devices_connecting">연결 중…</string>
+    <string name="devices_connected_to">%1$s에 연결됨</string>
+    <string name="devices_disconnected_toast">재생을 이 휴대전화로 되돌렸습니다</string>
+    <string name="devices_switch_to_phone">이 휴대전화로 재생 전환</string>
+    <string name="devices_system_output_switcher">Bluetooth 및 시스템 오디오</string>
+
+    <!-- Mona Connect -->
+    <string name="devices_section_mona_connect">내 Mona 기기</string>
+    <string name="devices_peer_online">온라인</string>
+    <string name="devices_peer_same_wifi">같은 Wi-Fi</string>
+    <string name="devices_peer_online_wifi">온라인 · 같은 Wi-Fi</string>
+    <string name="devices_peer_volume">기기 볼륨</string>
+    <string name="devices_no_mona_peers">온라인 상태인 다른 Mona 기기가 없습니다</string>
+    <string name="devices_no_mona_peers_hint">같은 Wi-Fi의 다른 폰에서 Mona를 열거나 설정 → Mona Connect에서 Firebase를 구성하세요.</string>
+    <string name="settings_section_mona_connect">Mona Connect</string>
+    <string name="settings_connect_device_name">기기 이름</string>
+    <string name="settings_connect_device_name_placeholder">휴대전화 이름</string>
+    <string name="settings_connect_allow_remote">내 기기에서 원격 제어 허용</string>
+    <string name="settings_connect_allow_remote_subtitle">휴대전화와 태블릿 간 재생 검색 및 제어</string>
+    <string name="settings_connect_advanced">고급</string>
+    <string name="settings_connect_firebase_url">Firebase 데이터베이스 URL</string>
+    <string name="settings_connect_firebase_placeholder">https://your-project-default-rtdb.firebaseio.com</string>
+    <string name="settings_connect_code">연결 코드 (선택 6자리)</string>
+    <string name="settings_connect_code_placeholder">예: 482910</string>
+    <string name="settings_connect_code_hint">비워 두면 Google Drive 계정을 통해 자동으로 페어링됩니다.</string>
+    <string name="settings_connect_generate_code">생성</string>
+    <string name="settings_connect_clear_code">지우기</string>
+    <string name="settings_connect_setup_guide">설정 가이드</string>
+    <string name="settings_connect_setup_title">Mona Connect 설정</string>
+    <string name="settings_connect_setup_intro">google-services.json 없이 모바일 데이터나 Wi-Fi로 여러 기기의 Mona를 제어하세요:</string>
+    <string name="settings_connect_setup_steps">1. Firebase Console을 열고 Realtime Database를 만드세요.\n2. 데이터베이스 URL(https://…firebasedatabase.app 또는 .firebaseio.com)을 위에 붙여넣으세요.\n3. 두 기기에서 같은 Google Drive 계정에 로그인하거나 동일한 6자리 연결 코드를 입력하세요.\n4. 아래 보안 규칙을 Firebase Console → Realtime Database → Rules에 붙여넣으세요:</string>
+    <string name="settings_connect_copy_rules">규칙 복사</string>
+    <string name="settings_connect_save">저장</string>
+
+    <!-- About & Updates -->
+    <string name="settings_section_about_updates">정보 및 업데이트</string>
+    <string name="settings_version_format">버전 %1$s</string>
+    <string name="settings_check_updates">업데이트 확인</string>
+    <string name="settings_checking_updates">확인 중…</string>
+    <string name="settings_auto_check_updates">자동 업데이트 확인</string>
+    <string name="settings_auto_check_updates_subtitle">24시간마다 GitHub Releases를 조용히 확인</string>
+    <string name="settings_update_available">업데이트 가능: %1$s</string>
+    <string name="settings_update_download_apk">APK 다운로드</string>
+    <string name="settings_update_downloading">다운로드 중…</string>
+    <string name="settings_update_cancel">취소</string>
+    <string name="settings_update_open_downloads">다운로드 열기</string>
+    <string name="settings_update_download_complete_hint">다운로드가 완료되었습니다. 시스템 알림 또는 다운로드 열기를 눌러 설치하세요.</string>
+    <string name="settings_update_repo_label">GitHub 저장소 (owner/repo)</string>
+    <string name="settings_update_repo_placeholder">username/mona</string>
+    <string name="settings_update_open_releases">Releases 열기</string>
+    <string name="settings_update_up_to_date">최신 버전입니다</string>
+    <string name="settings_update_repo_missing">먼저 고급 설정에서 GitHub 저장소(owner/repo)를 지정하세요.</string>
+
+    <!-- Multi-Artist & Sharing -->
+    <string name="select_artist_title">아티스트 선택</string>
+    <string name="player_about_artists">아티스트</string>
+    <string name="library_import_shared_title">공유 링크 가져오기</string>
+    <string name="library_import_shared_subtitle">Google Drive 오디오, 앨범 또는 플레이리스트 링크 열기</string>
+    <string name="share_import_dialog_title">공유 링크 가져오기</string>
+    <string name="share_import_dialog_hint">Google Drive 파일 또는 폴더 링크를 붙여넣으세요</string>
+    <string name="share_import_placeholder">https://drive.google.com/…</string>
+    <string name="share_import_open">열기</string>
+    <string name="share_import_paste">붙여넣기</string>
+    <string name="share_badge_playlist">공유 플레이리스트</string>
+    <string name="share_badge_album">공유 앨범</string>
+    <string name="share_badge_track">공유 트랙</string>
+    <string name="share_listen_now">지금 듣기</string>
+    <string name="share_save_to_drive">내 Google Drive에 저장</string>
+    <string name="share_loading_manifest">공유 컬렉션 불러오는 중…</string>
+    <string name="share_error_title">공유 링크를 열 수 없습니다</string>
+    <string name="share_retry">다시 시도</string>
+    <string name="share_chooser_title">공유 방법</string>
+
+    <!-- Polish 0.9.1 -->
+    <string name="settings_connect_allow_remote_subtitle_v2">같은 Google 계정에 로그인된 기기에서 자동으로 작동합니다.</string>
+    <string name="settings_connect_status_ready">Google 계정으로 준비됨</string>
+    <string name="settings_connect_status_ready_peers">Google 계정으로 준비됨 · %1$d대 온라인</string>
+    <string name="settings_connect_status_off">꺼짐</string>
+    <string name="settings_connect_status_signin">Google Drive에 로그인하여 기기 동기화</string>
+    <string name="playlist_clear_all">모두 지우기</string>
+    <string name="playlist_pinned_label">고정됨</string>
+
+    <!-- Mona 0.9.2 -->
+    <string name="action_vinyl_mode">바이닐 모드</string>
+    <string name="output_switcher_title">오디오 출력</string>
+    <string name="output_switcher_subtitle">재생 출력 전환</string>
+    <string name="output_switcher_pair_new">새 기기 페어링</string>
+    <string name="output_switcher_volume">출력 볼륨</string>
+    <string name="output_switcher_this_phone">휴대전화 스피커</string>
+    <string name="jam_section_title">Mona Jam</string>
+    <string name="jam_section_subtitle">함께 듣고 공유 재생목록 만들기</string>
+    <string name="jam_start">Jam 시작</string>
+    <string name="jam_join">Jam 참여</string>
+    <string name="jam_indicator_format">Jam · %1$d명 감상 중</string>
+    <string name="jam_sheet_title">Mona Jam</string>
+    <string name="jam_sheet_host_subtitle">라이브 세션 호스팅 중</string>
+    <string name="jam_sheet_guest_remote_subtitle">원격 제어 전용</string>
+    <string name="jam_sheet_guest_listen_subtitle">이 기기에서 감상 중</string>
+    <string name="jam_code_label">세션 코드</string>
+    <string name="jam_copy_code">코드 복사</string>
+    <string name="jam_share_link">링크 공유</string>
+    <string name="jam_code_copied">Jam 코드 복사됨</string>
+    <string name="jam_participants_header">감상 중 (%1$d)</string>
+    <string name="jam_host_badge">호스트</string>
+    <string name="jam_allow_guest_control">게스트의 재생 제어 허용</string>
+    <string name="jam_allow_guest_control_subtitle">게스트도 일시정지, 건너뛰기, 탐색이 가능하며 모두가 큐에 곡을 추가할 수 있습니다.</string>
+    <string name="jam_end">Jam 종료</string>
+    <string name="jam_leave">Jam 나가기</string>
+    <string name="jam_join_title">Jam 참여</string>
+    <string name="jam_join_hint">6자리 코드를 입력하거나 mona://jam 링크를 붙여넣으세요</string>
+    <string name="jam_join_code_placeholder">482917</string>
+    <string name="jam_mode_remote_title">원격 제어 전용</string>
+    <string name="jam_mode_remote_subtitle">호스트 기기를 제어하고 공유 재생목록에 곡 추가</string>
+    <string name="jam_mode_listen_title">이 기기에서 듣기</string>
+    <string name="jam_mode_listen_subtitle">자동 싱크 보정으로 내 휴대전화에서도 함께 스트리밍</string>
+    <string name="jam_join_confirm">세션 참여</string>
+    <string name="jam_session_ended">Jam 세션이 종료되었습니다</string>
+    <string name="jam_invalid_code">유효한 6자리 Jam 코드를 입력하세요</string>
+    <string name="jam_not_found">Jam 세션을 찾을 수 없거나 이미 종료되었습니다</string>
+    <string name="jam_switch_mode_remote">원격 제어 전용으로 전환</string>
+    <string name="jam_switch_mode_listen">이 기기에서 듣기로 전환</string>
+    <string name="jam_active_pill">Jam · %1$d명 감상 중</string>
+    <string name="jam_title">Mona Jam</string>
+    <string name="jam_guest_mode_label">청취 모드</string>
+    <string name="jam_mode_listen_short">여기서 듣기</string>
+    <string name="jam_mode_remote_short">원격만</string>
+    <string name="jam_role_host">호스트</string>
+    <string name="jam_role_listening">이 기기에서 청취 중</string>
+    <string name="jam_role_remote">원격 제어</string>
+    <string name="jam_end_session">Jam 종료</string>
+    <string name="jam_leave_session">Jam 나가기</string>
+    <string name="jam_join_subtitle">6자리 코드 또는 mona://jam 링크 입력</string>
+    <string name="jam_code_input_label">Jam 코드 또는 링크</string>
+    <string name="jam_join_button">세션 참여</string>
+    <string name="settings_last_crash_title">최근 충돌 보고서</string>
+    <string name="settings_last_crash_subtitle">예기치 않은 종료 후 저장됨</string>
+    <string name="settings_last_crash_copy">로그 복사</string>
+    <string name="settings_last_crash_clear">지우기</string>
+    <string name="settings_last_crash_copied">충돌 로그가 복사되었습니다</string>
+
+    <!-- Mona 0.9.5 -->
+    <string name="player_about_folder">폴더</string>
+    <string name="settings_language">언어</string>
+    <string name="language_system_default">시스템 기본값</string>
+    <string name="settings_crossfade_off">꺼짐</string>
+    <string name="settings_rescan_drive">Google Drive 다시 스캔</string>
+    <string name="settings_rescan_drive_subtitle">Music 폴더와 공유 바로가기에서 새 트랙 스캔</string>
+    <string name="settings_rescan_drive_connect_subtitle">Google Drive를 연결하여 클라우드 보관함 동기화</string>
+    <string name="settings_rescan_drive_syncing">Google Drive 스캔 중…</string>
+    <string name="settings_mona_loader_guide">Mona Loader 가이드</string>
+    <string name="settings_mona_loader_guide_subtitle">트랙, 가사, 커버를 Google Drive로 다운로드</string>
+
+    <string name="guide_next">다음</string>
+    <string name="guide_open_github">GitHub에서 열기</string>
+    <string name="guide_copy_prompt">프롬프트 복사</string>
+    <string name="guide_prompt_copied">프롬프트 복사됨</string>
+    <string name="guide_copied_generic">클립보드에 복사됨</string>
+    <string name="guide_open_link">링크 열기</string>
+
+    <string name="guide_slide1_title">음악은 Google Drive에 저장됩니다</string>
+    <string name="guide_slide1_body">Mona는 Google Drive / Music 폴더에서 직접 스트리밍합니다 — 트랙, 내장 앨범 아트, 동기화 .lrc 가사, 아티스트 사진, 플레이리스트를 모두 지원합니다.</string>
+    <string name="guide_slide1_desktop_title">추천: Google Drive for Desktop</string>
+    <string name="guide_slide1_desktop_body">Windows 또는 macOS에 Google Drive for Desktop을 설치하면 클라우드 Music 폴더가 로컬 드라이브처럼 연결되어 다운로드한 파일이 자동으로 Mona에 동기화됩니다.</string>
+
+    <string name="guide_slide2_title">AI 에이전트로 간편 설정</string>
+    <string name="guide_slide2_body">Antigravity, Claude Code, Codex 또는 기타 터미널/데스크톱 AI 클라이언트를 사용해 mona-loader를 설치하고 트랙, 앨범 또는 Spotify CSV 플레이리스트를 Music 폴더에 바로 다운로드하세요.</string>
+    <string name="guide_slide2_prompt_text">https://github.com/ookutoimasu/mona/tree/main/tools/mona-loader 를 클론하거나 확인하고, 필요 시 Python 의존성과 ffmpeg를 설치한 뒤 MONA_MUSIC_DIR을 내 Google Drive Music 폴더로 설정해서 트랙, 앨범, 가사를 Mona로 다운로드할 수 있게 도와줘.</string>
+
+    <string name="guide_slide3_title">무료 CLI AI 에이전트</string>
+    <string name="guide_slide3_step1">필요 시 Node.js를 설치하고 폴더(예: Downloads/mona_loader)를 만든 뒤 그 안에서 터미널을 여세요.</string>
+    <string name="guide_slide3_step2">아래 무료 CLI 에이전트 중 하나를 실행하고 무료 플랜에 로그인해 권한을 허용하세요.</string>
+    <string name="guide_slide3_step3">2번 슬라이드의 프롬프트를 붙여넣으면 에이전트가 mona-loader를 설정하고 음악을 자동으로 다운로드합니다.</string>
+
+    <string name="guide_slide4_title">데스크톱 앱 및 Telegram 봇</string>
+    <string name="guide_slide4_body">터미널을 쓰고 싶지 않으신가요? \'Nova Video Saver\' 확장 프로그램으로 YouTube에서 오디오를 받거나 Telegram 봇을 사용할 수 있습니다.</string>
+    <string name="guide_slide4_nova_subtitle">데스크톱 다운로더 (GitHub v1.10 릴리스)</string>
+    <string name="guide_slide4_bot_youtube">YouTube Music 다운로더</string>
+    <string name="guide_slide4_bot_yandex">Yandex Music 다운로더</string>
+    <string name="guide_slide4_tip">다운로드한 오디오 파일을 Google Drive / Music 폴더에 넣은 다음 Mona 설정에서 “Google Drive 다시 스캔”을 탭하세요.</string>
+
+    <string name="share_add_to_mona_instructions">Mona에 추가:\n1. Google Drive에서 링크 열기\n2. ⋮ → 정리 → 바로가기 추가 탭\n3. Music 폴더 선택\n4. Mona에서: 설정 → %1$s</string>
+
+    <string name="toast_offline_enabled">오프라인 모드 켜짐</string>
+    <string name="toast_offline_disabled">오프라인 모드 꺼짐</string>
+
+    <string name="drive_full_rescan">전체 다시 스캔</string>
+    <string name="drive_sync_up_to_date">라이브러리가 최신 상태입니다</string>
+    <string name="drive_sync_delta_added">+%1$d 추가</string>
+    <string name="drive_sync_delta_updated">%1$d 업데이트</string>
+    <string name="drive_sync_delta_removed">-%1$d 제거</string>
+    <string name="drive_sync_checking_changes">Google Drive 변경 사항 확인 중…</string>
+
+    <!-- Mona 0.9.7 -->
+    <string name="drive_sync_artist_portraits">아티스트 사진 동기화 중…</string>
+    <string name="settings_show_incomplete_albums">미완성 앨범 표시</string>
+    <string name="settings_show_incomplete_albums_subtitle">내 라이브러리 → 앨범에 일부 트랙 및 싱글 앨범 포함</string>
+    <string name="library_incomplete_albums_hidden_title">미완성 앨범이 숨겨져 있습니다</string>
+    <string name="library_incomplete_albums_hidden_subtitle">현재 라이브러리에 일부 트랙 또는 싱글 앨범만 있습니다. 설정에서 표시할 수 있습니다.</string>
+    <string name="library_open_settings_action">설정 열기</string>
+    <string name="settings_restart_track_on_previous">이전 버튼으로 현재 트랙 다시 시작</string>
+    <string name="settings_restart_track_on_previous_subtitle">3.5초 이후 이전 버튼을 누르면 이전 곡으로 가지 않고 현재 트랙을 처음부터 재생합니다</string>
+</resources>

@@ -248,6 +248,7 @@ fun GlassBottomSheetScaffold(
                 cornerRadius = 30.dp,
                 level = GlassLevel.Elevated,
                 useBackdropBlur = true,
+                openBottomEdge = true,
             ) {
                 Column(
                     modifier = Modifier

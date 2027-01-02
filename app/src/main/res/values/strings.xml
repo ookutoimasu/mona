@@ -322,14 +322,15 @@
     <string name="select_artist_title">Select artist</string>
     <string name="player_about_artists">Artists</string>
     <string name="library_import_shared_title">Import shared link</string>
-    <string name="library_import_shared_subtitle">Open a shared Mona playlist or album link</string>
+    <string name="library_import_shared_subtitle">Open a Google Drive audio, album or playlist link</string>
     <string name="share_import_dialog_title">Import shared link</string>
-    <string name="share_import_dialog_hint">Paste a mona://share or https://ookutoimasu.github.io/mona/share link</string>
-    <string name="share_import_placeholder">mona://share?manifest=…</string>
+    <string name="share_import_dialog_hint">Paste a Google Drive file/folder link or mona://share link</string>
+    <string name="share_import_placeholder">https://drive.google.com/…</string>
     <string name="share_import_open">Open</string>
     <string name="share_import_paste">Paste</string>
     <string name="share_badge_playlist">Shared Playlist</string>
     <string name="share_badge_album">Shared Album</string>
+    <string name="share_badge_track">Shared Track</string>
     <string name="share_listen_now">Listen now</string>
     <string name="share_save_to_drive">Save to my Google Drive</string>
     <string name="share_loading_manifest">Loading shared collection…</string>
@@ -403,4 +404,67 @@
     <string name="settings_last_crash_copy">Copy log</string>
     <string name="settings_last_crash_clear">Clear</string>
     <string name="settings_last_crash_copied">Crash log copied</string>
+
+    <!-- Mona 0.9.5 -->
+    <string name="player_about_folder">Folder</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system_default">System default</string>
+    <string name="settings_crossfade_off">Off</string>
+    <string name="settings_rescan_drive">Rescan Google Drive</string>
+    <string name="settings_rescan_drive_subtitle">Scan your Music folder and shared shortcuts for new tracks</string>
+    <string name="settings_rescan_drive_connect_subtitle">Connect Google Drive to sync your cloud music library</string>
+    <string name="settings_rescan_drive_syncing">Scanning Google Drive…</string>
+    <string name="settings_mona_loader_guide">Mona Loader guide</string>
+    <string name="settings_mona_loader_guide_subtitle">Download tracks, lyrics &amp; covers to Google Drive</string>
+
+    <string name="guide_next">Next</string>
+    <string name="guide_open_github">Open on GitHub</string>
+    <string name="guide_copy_prompt">Copy prompt</string>
+    <string name="guide_prompt_copied">Prompt copied</string>
+    <string name="guide_copied_generic">Copied to clipboard</string>
+    <string name="guide_open_link">Open link</string>
+
+    <string name="guide_slide1_title">Your music lives in Google Drive</string>
+    <string name="guide_slide1_body">Mona streams directly from your Google Drive / Music folder — including tracks, embedded artwork, synced .lrc lyrics, artist portraits, and playlists.</string>
+    <string name="guide_slide1_desktop_title">Recommended: Google Drive for Desktop</string>
+    <string name="guide_slide1_desktop_body">Install Google Drive for Desktop on Windows or macOS so your cloud Music folder appears as a local drive. Any files downloaded there sync automatically to Mona.</string>
+
+    <string name="guide_slide2_title">Set up with an AI agent</string>
+    <string name="guide_slide2_body">Use Antigravity, Claude Code, Codex, or other terminal/desktop AI clients to install mona-loader and download tracks, albums, or Spotify CSV playlists directly into your Music folder.</string>
+    <string name="guide_slide2_prompt_text">Clone or inspect https://github.com/ookutoimasu/mona/tree/main/tools/mona-loader, install Python dependencies and ffmpeg if needed, set MONA_MUSIC_DIR to my Google Drive Music folder, and help me download tracks, albums, and lyrics into Mona.</string>
+
+    <string name="guide_slide3_title">Free CLI AI agents</string>
+    <string name="guide_slide3_step1">Install Node.js if needed, then create a folder (e.g. Downloads/mona_loader) and open a terminal inside it.</string>
+    <string name="guide_slide3_step2">Run one of the free CLI agents below, sign in to its free tier, and authorize access.</string>
+    <string name="guide_slide3_step3">Paste the prompt from slide 2 — the agent will set up mona-loader and download your music automatically.</string>
+
+    <string name="guide_slide4_title">Desktop apps &amp; Telegram bots</string>
+    <string name="guide_slide4_body">Prefer not to use a terminal? You can also grab audio from YouTube with the \'Nova Video Saver\' extension or use Telegram bots.</string>
+    <string name="guide_slide4_nova_subtitle">Desktop downloader (v1.10 release on GitHub)</string>
+    <string name="guide_slide4_bot_youtube">YouTube Music downloader</string>
+    <string name="guide_slide4_bot_yandex">Yandex Music downloader</string>
+    <string name="guide_slide4_tip">Drop downloaded audio files into your Google Drive / Music folder, then tap Rescan Google Drive in Mona Settings.</string>
+
+    <string name="share_add_to_mona_instructions">Add to Mona:\n1. Open the link in Google Drive\n2. Tap ⋮ → Organize → Add shortcut\n3. Select your Music folder\n4. In Mona: Settings → %1$s</string>
+
+    <string name="toast_offline_enabled">Offline mode enabled</string>
+    <string name="toast_offline_disabled">Offline mode disabled</string>
+
+    <!-- Mona 0.9.6 -->
+    <string name="drive_full_rescan">Full rescan</string>
+    <string name="drive_sync_up_to_date">Library up to date</string>
+    <string name="drive_sync_delta_added">+%1$d added</string>
+    <string name="drive_sync_delta_updated">%1$d updated</string>
+    <string name="drive_sync_delta_removed">-%1$d removed</string>
+    <string name="drive_sync_checking_changes">Checking Drive changes…</string>
+
+    <!-- Mona 0.9.7 -->
+    <string name="drive_sync_artist_portraits">Syncing artist portraits…</string>
+    <string name="settings_show_incomplete_albums">Show incomplete albums</string>
+    <string name="settings_show_incomplete_albums_subtitle">Include partial and single-track albums in Your Library → Albums</string>
+    <string name="library_incomplete_albums_hidden_title">Incomplete albums are hidden</string>
+    <string name="library_incomplete_albums_hidden_subtitle">Your library only has partial or single-track albums right now. You can show them in Settings.</string>
+    <string name="library_open_settings_action">Open Settings</string>
+    <string name="settings_restart_track_on_previous">Restart track on Previous</string>
+    <string name="settings_restart_track_on_previous_subtitle">Tap Previous after 3.5s to restart the current track instead of skipping back</string>
 </resources>

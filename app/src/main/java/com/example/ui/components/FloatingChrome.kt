@@ -55,7 +55,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import android.view.HapticFeedbackConstants
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,8 +67,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -329,6 +334,13 @@ private fun HoveringMiniPlayer(
     onToggleFavorite: () -> Unit,
 ) {
     val glass = LocalMonoGlass.current
+    val density = LocalDensity.current
+    val view = LocalView.current
+    val swipeThresholdPx = with(density) { 28.dp.toPx() }
+    val swipeFlingVelocityPx = with(density) { 360.dp.toPx() }
+    val currentOnSkipNext by rememberUpdatedState(onSkipNext)
+    val currentOnSkipPrevious by rememberUpdatedState(onSkipPrevious)
+
     var dragOffsetX by remember { mutableFloatStateOf(0f) }
     val animatedOffset by animateFloatAsState(
         targetValue = dragOffsetX.coerceIn(-48f, 48f),
@@ -341,15 +353,27 @@ private fun HoveringMiniPlayer(
             .testTag("mini_player_card")
             .fillMaxWidth()
             .graphicsLayer { translationX = animatedOffset }
-            .pointerInput(track.id) {
+            .pointerInput(Unit) {
+                val velocityTracker = VelocityTracker()
                 detectHorizontalDragGestures(
-                    onHorizontalDrag = { _, dragAmount ->
+                    onDragStart = { velocityTracker.resetTracking() },
+                    onHorizontalDrag = { change, dragAmount ->
+                        velocityTracker.addPosition(change.uptimeMillis, change.position)
                         dragOffsetX += dragAmount * 0.45f
                     },
                     onDragEnd = {
+                        val velocityX = velocityTracker.calculateVelocity().x
                         when {
-                            dragOffsetX < -28f -> onSkipNext()
-                            dragOffsetX > 28f -> onSkipPrevious()
+                            dragOffsetX < -swipeThresholdPx ||
+                                (velocityX < -swipeFlingVelocityPx && dragOffsetX < -10f) -> {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                currentOnSkipNext()
+                            }
+                            dragOffsetX > swipeThresholdPx ||
+                                (velocityX > swipeFlingVelocityPx && dragOffsetX > 10f) -> {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                currentOnSkipPrevious()
+                            }
                         }
                         dragOffsetX = 0f
                     },

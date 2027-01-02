@@ -16,7 +16,7 @@ android {
     applicationId = "com.aistudio.monomusic.qrvkxm"
     minSdk = 24
     targetSdk = 37
-    versionCode = 12
+    versionCode = 18
     versionName = "0.9.3"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -67,6 +67,11 @@ android {
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
+  }
+  bundle {
+    language {
+      enableSplit = false
+    }
   }
 }
 

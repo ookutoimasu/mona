@@ -128,7 +128,7 @@ class AppUpdateManager(
                 it.copy(
                     isChecking = false,
                     isUpToDate = false,
-                    errorMessage = "Enter a valid GitHub repository (owner/repo) in Advanced.",
+                    errorMessage = "Invalid GitHub repository configuration.",
                 )
             }
             return
@@ -187,64 +187,140 @@ class AppUpdateManager(
     }
 
     private suspend fun fetchLatestRelease(repo: String): Result<GitHubReleaseInfo> = withContext(Dispatchers.IO) {
-        runCatching {
-            val url = "https://api.github.com/repos/$repo/releases/latest"
-            val req = Request.Builder()
-                .url(url)
-                .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "Mona/$APP_VERSION_NAME")
-                .build()
+        val apiResult = runCatching { fetchLatestReleaseFromApi(repo) }
+        if (apiResult.isSuccess) return@withContext apiResult
 
-            okHttp.newCall(req).execute().use { resp ->
-                if (resp.code == 404) {
-                    error("No published releases found for $repo")
-                }
-                if (!resp.isSuccessful) {
-                    error("GitHub API error (${resp.code})")
-                }
-                val rawBody = resp.body?.string().orEmpty()
-                val json = JSONObject(rawBody)
-                val tagName = json.optString("tag_name").trim()
-                if (tagName.isBlank()) error("Release tag missing")
+        val apiErr = apiResult.exceptionOrNull()
+        // If the repo explicitly has no published releases (404), don't mask it
+        if (apiErr is NoReleasesFoundException) {
+            return@withContext Result.failure(apiErr)
+        }
 
-                val releaseName = json.optString("name").trim().ifBlank { tagName }
-                val releaseNotes = json.optString("body").trim()
-                val htmlUrl = json.optString("html_url").trim()
-                    .takeIf { isAllowedGitHubUrl(it) }
-                    ?: "https://github.com/$repo/releases"
+        // Transparently fall back to github.com web redirect + expanded_assets (immune to 60 req/h API limit / 403 / 429)
+        val webResult = runCatching { fetchLatestReleaseViaWebFallback(repo) }
+        if (webResult.isSuccess) {
+            webResult
+        } else {
+            apiResult
+        }
+    }
 
-                val assets = json.optJSONArray("assets")
-                var apkAsset: JSONObject? = null
-                if (assets != null) {
-                    for (i in 0 until assets.length()) {
-                        val item = assets.optJSONObject(i) ?: continue
-                        val name = item.optString("name").trim()
-                        if (name.endsWith(".apk", ignoreCase = true)) {
-                            apkAsset = item
-                            break
-                        }
+    private class NoReleasesFoundException(message: String) : IllegalStateException(message)
+
+    private fun fetchLatestReleaseFromApi(repo: String): GitHubReleaseInfo {
+        val url = "https://api.github.com/repos/$repo/releases/latest"
+        val req = Request.Builder()
+            .url(url)
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .header("User-Agent", "Mona/$APP_VERSION_NAME")
+            .build()
+
+        okHttp.newCall(req).execute().use { resp ->
+            if (resp.code == 404) {
+                throw NoReleasesFoundException("No published releases found for $repo")
+            }
+            if (!resp.isSuccessful) {
+                error("GitHub API error (${resp.code})")
+            }
+            val rawBody = resp.body?.string().orEmpty()
+            val json = JSONObject(rawBody)
+            val tagName = json.optString("tag_name").trim()
+            if (tagName.isBlank()) error("Release tag missing")
+
+            val releaseName = json.optString("name").trim().ifBlank { tagName }
+            val releaseNotes = json.optString("body").trim()
+            val htmlUrl = json.optString("html_url").trim()
+                .takeIf { isAllowedGitHubUrl(it) }
+                ?: "https://github.com/$repo/releases/tag/$tagName"
+
+            val assets = json.optJSONArray("assets")
+            var apkAsset: JSONObject? = null
+            if (assets != null) {
+                for (i in 0 until assets.length()) {
+                    val item = assets.optJSONObject(i) ?: continue
+                    val name = item.optString("name").trim()
+                    if (name.endsWith(".apk", ignoreCase = true)) {
+                        apkAsset = item
+                        break
                     }
                 }
-                if (apkAsset == null) {
-                    error("Release $tagName does not contain an APK asset")
-                }
-
-                val downloadUrl = apkAsset.optString("browser_download_url").trim()
-                if (!isAllowedGitHubUrl(downloadUrl)) {
-                    error("Blocked untrusted release download URL")
-                }
-
-                GitHubReleaseInfo(
-                    versionTag = tagName,
-                    releaseName = releaseName,
-                    releaseNotes = releaseNotes,
-                    assetName = apkAsset.optString("name").trim().ifBlank { "Mona-$tagName.apk" },
-                    assetSizeBytes = apkAsset.optLong("size", 0L).coerceAtLeast(0L),
-                    downloadUrl = downloadUrl,
-                    htmlUrl = htmlUrl,
-                )
             }
+            if (apkAsset == null) {
+                error("Release $tagName does not contain an APK asset")
+            }
+
+            val downloadUrl = apkAsset.optString("browser_download_url").trim()
+            if (!isAllowedGitHubUrl(downloadUrl)) {
+                error("Blocked untrusted release download URL")
+            }
+
+            return GitHubReleaseInfo(
+                versionTag = tagName,
+                releaseName = releaseName,
+                releaseNotes = releaseNotes,
+                assetName = apkAsset.optString("name").trim().ifBlank { "Mona-$tagName.apk" },
+                assetSizeBytes = apkAsset.optLong("size", 0L).coerceAtLeast(0L),
+                downloadUrl = downloadUrl,
+                htmlUrl = htmlUrl,
+            )
         }
+    }
+
+    private fun fetchLatestReleaseViaWebFallback(repo: String): GitHubReleaseInfo {
+        val latestUrl = "https://github.com/$repo/releases/latest"
+        val latestReq = Request.Builder()
+            .url(latestUrl)
+            .header("Accept", "text/html,application/xhtml+xml")
+            .header("User-Agent", "Mona/$APP_VERSION_NAME")
+            .build()
+
+        val tagName = okHttp.newCall(latestReq).execute().use { resp ->
+            if (resp.code == 404) {
+                throw NoReleasesFoundException("No published releases found for $repo")
+            }
+            if (!resp.isSuccessful && resp.code !in 300..399) {
+                error("GitHub Releases error (${resp.code})")
+            }
+            val locationOrFinal = resp.header("Location")?.takeIf { it.isNotBlank() }
+                ?: resp.request.url.toString()
+            extractTagFromReleaseUrl(locationOrFinal)
+                ?: error("Could not resolve latest release tag")
+        }
+
+        val expandedUrl = "https://github.com/$repo/releases/expanded_assets/$tagName"
+        val assetsReq = Request.Builder()
+            .url(expandedUrl)
+            .header("Accept", "text/html,application/xhtml+xml")
+            .header("User-Agent", "Mona/$APP_VERSION_NAME")
+            .build()
+
+        val extractedApkUrl = runCatching {
+            okHttp.newCall(assetsReq).execute().use { resp ->
+                if (!resp.isSuccessful) return@use null
+                val html = resp.body?.string().orEmpty()
+                extractApkDownloadUrlFromHtml(repo, html)
+            }
+        }.getOrNull()
+
+        val fallbackUrl = "https://github.com/$repo/releases/download/$tagName/Mona-$tagName.apk"
+        val downloadUrl = extractedApkUrl?.takeIf { isAllowedGitHubUrl(it) } ?: fallbackUrl
+        if (!isAllowedGitHubUrl(downloadUrl)) {
+            error("Blocked untrusted release download URL")
+        }
+
+        val assetName = downloadUrl.substringAfterLast('/').substringBefore('?').ifBlank { "Mona-$tagName.apk" }
+        val htmlUrl = "https://github.com/$repo/releases/tag/$tagName"
+
+        return GitHubReleaseInfo(
+            versionTag = tagName,
+            releaseName = tagName,
+            releaseNotes = "",
+            assetName = assetName,
+            assetSizeBytes = 0L,
+            downloadUrl = downloadUrl,
+            htmlUrl = htmlUrl,
+        )
     }
 
     fun startApkDownload(release: GitHubReleaseInfo) {
@@ -331,7 +407,7 @@ class AppUpdateManager(
             }
         }
         if (target == null) {
-            onMessage("Set a GitHub repository (owner/repo) in Advanced first")
+            onMessage("Releases page unavailable")
             return
         }
         openExternalUrl(target)
@@ -451,6 +527,42 @@ class AppUpdateManager(
             val clean = rawName.trim().replace(Regex("[^A-Za-z0-9._-]"), "_")
             val base = if (clean.isBlank()) "Mona_${tag.replace(Regex("[^A-Za-z0-9._-]"), "_")}.apk" else clean
             return if (base.endsWith(".apk", ignoreCase = true)) base else "$base.apk"
+        }
+
+        /**
+         * Extracts the release tag name from a GitHub redirect URL such as
+         * `https://github.com/ookutoimasu/mona/releases/tag/v0.9.3`.
+         */
+        fun extractTagFromReleaseUrl(url: String): String? {
+            val trimmed = url.trim()
+            val marker = "/releases/tag/"
+            val idx = trimmed.indexOf(marker, ignoreCase = true)
+            if (idx < 0) return null
+            val rawTag = trimmed.substring(idx + marker.length)
+                .substringBefore('?')
+                .substringBefore('#')
+                .substringBefore('/')
+                .trim()
+            return rawTag.takeIf { it.isNotBlank() && !it.equals("latest", ignoreCase = true) }
+        }
+
+        /**
+         * Extracts the first `.apk` download link from GitHub's `expanded_assets` HTML fragment.
+         */
+        fun extractApkDownloadUrlFromHtml(repo: String, html: String): String? {
+            if (html.isBlank()) return null
+            val escapedRepo = Regex.escape(repo.trim('/'))
+            val hrefRegex = Regex(
+                """href=["']((?:https://github\.com)?/$escapedRepo/releases/download/[^"']+\.apk)["']""",
+                RegexOption.IGNORE_CASE,
+            )
+            val match = hrefRegex.find(html)?.groupValues?.getOrNull(1)?.trim() ?: return null
+            val fullUrl = if (match.startsWith("https://", ignoreCase = true)) {
+                match
+            } else {
+                "https://github.com$match"
+            }
+            return fullUrl.takeIf { isAllowedGitHubUrl(it) }
         }
 
         /**

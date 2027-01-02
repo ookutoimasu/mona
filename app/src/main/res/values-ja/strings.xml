@@ -1,0 +1,469 @@
+<resources>
+    <string name="app_name">Mona</string>
+    <string name="notification_channel_name">Mona 再生</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">ホーム</string>
+    <string name="nav_search">検索</string>
+    <string name="nav_library">ライブラリ</string>
+
+    <!-- Filters & Tabs -->
+    <string name="filter_all">すべて</string>
+    <string name="filter_songs">曲</string>
+    <string name="filter_artists">アーティスト</string>
+    <string name="filter_albums">アルバム</string>
+    <string name="filter_playlists">プレイリスト</string>
+    <string name="filter_folders">フォルダ</string>
+    <string name="filter_downloaded">ダウンロード済み</string>
+    <string name="library_liked_songs">お気に入りの曲</string>
+    <string name="library_sort">並べ替え</string>
+    <string name="library_empty_section">まだ項目がありません</string>
+    <string name="library_create_sheet_title">作成</string>
+    <string name="library_create_playlist_title">プレイリスト</string>
+    <string name="library_create_playlist_subtitle">曲を選んでプレイリストを作成</string>
+    <string name="library_import_files_title">ファイルをインポート</string>
+    <string name="library_import_files_subtitle">端末から MP3、FLAC、M4A を追加</string>
+    <string name="library_import_folder_title">フォルダをインポート</string>
+    <string name="library_import_folder_subtitle">端末内の音楽フォルダをスキャン</string>
+
+    <!-- Actions & Controls -->
+    <string name="action_import_files">音声ファイルをインポート</string>
+    <string name="action_import_folder">フォルダをインポート</string>
+    <string name="action_create_playlist">プレイリストを作成</string>
+    <string name="action_play_pause">再生または一時停止</string>
+    <string name="action_shuffle">シャッフル</string>
+    <string name="action_next_track">次の曲</string>
+    <string name="action_prev_track">前の曲</string>
+    <string name="action_like">お気に入り</string>
+    <string name="action_repeat">リピート</string>
+    <string name="action_queue">再生キュー</string>
+    <string name="action_lyrics">歌詞</string>
+    <string name="action_devices">デバイス</string>
+    <string name="action_back">戻る</string>
+    <string name="action_clear">クリア</string>
+    <string name="action_edit">編集</string>
+    <string name="action_done">完了</string>
+    <string name="action_reorder">並べ替え</string>
+    <string name="action_remove_count">削除 (%1$d)</string>
+    <string name="action_select_all">すべて選択</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_save">保存</string>
+    <string name="action_create">作成</string>
+    <string name="action_reset">リセット</string>
+    <string name="action_timer">タイマー</string>
+    <string name="action_more_options">その他のオプション</string>
+    <string name="action_collapse_player">プレーヤーを閉じる</string>
+    <string name="action_theme_toggle">テーマを切り替え</string>
+    <string name="action_offline_toggle">オフラインモード</string>
+    <string name="action_monochrome_covers">モノクロジャケット</string>
+
+    <!-- Menus -->
+    <string name="menu_play_next">次に再生</string>
+    <string name="menu_add_to_queue">キューに追加</string>
+    <string name="menu_add_to_playlist">プレイリストに追加</string>
+    <string name="menu_go_to_album">アルバムへ移動</string>
+    <string name="menu_go_to_artist">アーティストへ移動</string>
+    <string name="menu_track_info">曲の情報</string>
+    <string name="menu_sleep_timer">スリープタイマー</string>
+    <string name="menu_remove_from_playlist">プレイリストから削除</string>
+    <string name="menu_remove_from_library">ライブラリから削除</string>
+    <string name="menu_rename_playlist">プレイリスト名を変更</string>
+    <string name="menu_delete_playlist">プレイリストを削除</string>
+
+    <!-- Home, Search & Detail -->
+    <string name="home_recently_played">最近再生した項目</string>
+    <string name="home_recently_added">最近追加した項目</string>
+    <string name="home_all_songs">すべての曲</string>
+    <string name="search_placeholder">曲、アーティスト、アルバム、フォルダを検索…</string>
+    <string name="search_recent_title">最近の検索</string>
+    <string name="search_browse_title">ライブラリを閲覧</string>
+    <string name="search_no_results">「%1$s」の検索結果はありません</string>
+    <string name="detail_empty_tracks">このコレクションに曲はありません</string>
+
+    <!-- Playlists -->
+    <string name="playlist_add_to_title">プレイリストに追加</string>
+    <string name="playlist_new">新しいプレイリスト</string>
+    <string name="playlist_none_yet">プレイリストはまだありません</string>
+    <string name="playlist_create_title">プレイリスト名を入力</string>
+    <string name="playlist_details_title">名前と詳細</string>
+    <string name="playlist_name_label">名前</string>
+    <string name="playlist_name_hint">プレイリスト名</string>
+    <string name="playlist_description_label">説明</string>
+    <string name="playlist_description_hint">説明を追加（任意）</string>
+    <string name="playlist_change_cover">ジャケットを変更</string>
+    <string name="playlist_add_songs_cta">+ このプレイリストに追加</string>
+    <string name="playlist_add_songs_title">このプレイリストに追加</string>
+    <string name="playlist_add_songs_search">追加する曲を検索</string>
+    <string name="playlist_edit_title">プレイリストを編集</string>
+    <string name="playlist_select">選択</string>
+    <string name="playlist_delete_confirm_prompt">このプレイリストを完全に削除しますか？</string>
+    <string name="playlist_delete_confirm">「%1$s」を削除しますか？</string>
+    <string name="detail_badge_playlist">プレイリスト</string>
+    <string name="detail_badge_folder">フォルダ</string>
+    <string name="action_delete">削除</string>
+    <string name="action_remove">削除</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_share">共有</string>
+    <string name="action_download">ダウンロード</string>
+    <string name="action_cancel_download">ダウンロードをキャンセル</string>
+    <string name="action_remove_download">ダウンロードを削除</string>
+    <string name="action_downloaded">ダウンロード済み</string>
+    <string name="action_retry">再試行</string>
+    <string name="action_import_lrc">.lrc をインポート</string>
+    <string name="action_copy">コピー</string>
+    <string name="action_see_more">…もっと見る</string>
+    <string name="action_show_less">折りたたむ</string>
+    <string name="menu_pin_playlist">プレイリストを固定</string>
+    <string name="menu_unpin_playlist">固定を解除</string>
+    <string name="menu_pin_album">アルバムを固定</string>
+    <string name="menu_unpin_album">固定を解除</string>
+    <string name="menu_pin_folder">フォルダを固定</string>
+    <string name="menu_unpin_folder">固定を解除</string>
+    <string name="menu_add_to_other_playlist">別のプレイリストに追加</string>
+    <string name="player_about_track">この曲について</string>
+    <string name="player_about_album">アルバム</string>
+    <string name="player_about_artist">アーティスト</string>
+    <string name="player_about_year_track">リリース</string>
+    <string name="player_about_source">フォルダ</string>
+    <string name="player_about_audio">オーディオ</string>
+    <string name="lyrics_card_empty">歌詞が見つかりません</string>
+    <string name="lyrics_searching">歌詞を検索中…</string>
+    <string name="lyrics_offline_hint">オフラインモード中です。オンラインで同期歌詞を取得するか、ローカルの .lrc ファイルをインポートしてください。</string>
+    <string name="action_expand_lyrics">歌詞を拡大</string>
+
+    <!-- Empty & Import States -->
+    <string name="empty_library_title">ライブラリは空です</string>
+    <string name="empty_library_subtitle">端末から MP3、FLAC、M4A、OGG、WAV をインポートできます。タグ、ジャケット、埋め込み歌詞は自動で読み込まれます。</string>
+    <string name="import_reading_tags">タグとアートワークを読み込み中…</string>
+
+    <!-- Queue & Sleep Timer -->
+    <string name="queue_title">再生キュー</string>
+    <string name="queue_now_playing">再生中</string>
+    <string name="queue_up_next">次に再生</string>
+    <string name="queue_empty">再生キューは空です</string>
+    <string name="queue_swipe_like_added">お気に入りの曲に追加しました</string>
+    <string name="queue_swipe_like_removed">お気に入りの曲から削除しました</string>
+    <string name="queue_swipe_removed">キューから削除しました</string>
+    <string name="sleep_timer_title">スリープタイマー</string>
+    <string name="sleep_timer_off">オフ</string>
+    <string name="sleep_timer_15m">15 分</string>
+    <string name="sleep_timer_30m">30 分</string>
+    <string name="sleep_timer_45m">45 分</string>
+    <string name="sleep_timer_60m">60 分</string>
+    <string name="sleep_timer_end_of_track">この曲の終了時</string>
+    <string name="sleep_timer_active">残り %1$s</string>
+
+    <!-- Devices -->
+    <string name="devices_title">デバイス</string>
+    <string name="devices_subtitle">オーディオ出力とワイヤレス再生</string>
+    <string name="devices_this_phone">このスマートフォン</string>
+    <string name="devices_active_output">出力先：%1$s</string>
+    <string name="devices_bluetooth_settings">Bluetooth とオーディオ出力</string>
+    <string name="devices_stage2_title">Wi-Fi Connect と Google Cast</string>
+    <string name="devices_stage2_desc">デバイス間の再生同期やスピーカー・Google TV へのキャストに対応しています。</string>
+
+    <!-- Lyrics -->
+    <string name="lyrics_title">歌詞</string>
+    <string name="lyrics_empty_title">歌詞が見つかりません</string>
+    <string name="lyrics_empty_subtitle">LRCLIB で再検索するか、ローカルの .lrc ファイルをインポートしてください。</string>
+
+    <!-- Google Drive -->
+    <string name="drive_connect_title">Google Drive を接続</string>
+    <string name="drive_connect_subtitle">Drive から直接ストリーミング再生し、プレイリストやお気に入りを同期してオフライン保存できます。</string>
+    <string name="drive_client_id_label">OAuth クライアント ID (Android)</string>
+    <string name="drive_client_id_placeholder">1234567890-xxxx.apps.googleusercontent.com</string>
+    <string name="drive_sign_in_google">Google でログイン</string>
+    <string name="drive_sign_out">ログアウト</string>
+    <string name="drive_advanced_title">詳細設定</string>
+    <string name="drive_custom_client_id_hint">任意 — 空欄にすると Mona 内蔵クライアント ID を使用します</string>
+    <string name="drive_setup_guide_title">セットアップガイド</string>
+    <string name="drive_setup_steps">1. Google Cloud Console → API とサービス で Google Drive API を有効にします。\n2. OAuth 同意画面を設定し、自分をテストユーザーに追加します。\n3. 認証情報で、下のパッケージ名と SHA-1 フィンガープリントを使って Android 用 OAuth クライアント ID を作成します。\n4. 生成されたクライアント ID を上に貼り付け、「Google でログイン」をタップします。</string>
+    <string name="drive_setup_custom_uri_reminder">重要：Google Cloud Console で Android OAuth クライアント ID の詳細設定を開き、「カスタム URI スキームを有効にする」をオンにしてください。</string>
+    <string name="drive_field_package_name">パッケージ名</string>
+    <string name="drive_field_sha1">APK SHA-1 フィンガープリント</string>
+    <string name="drive_field_redirect_uri">リダイレクト URI</string>
+    <string name="drive_field_scopes">OAuth スコープ</string>
+    <string name="drive_music_folder_label">音楽フォルダ</string>
+    <string name="drive_change_folder_hint">タップしてフォルダを選択</string>
+    <string name="drive_choose_folder">Drive フォルダを選択</string>
+    <string name="drive_select_folder">このフォルダを選択</string>
+    <string name="drive_no_subfolders">サブフォルダはありません</string>
+    <string name="drive_open_in_google_drive">Google Drive で開く</string>
+    <string name="drive_library_sync_title">クラウドライブラリ</string>
+    <string name="drive_sync_action">Google Drive と同期</string>
+    <string name="drive_load_library_action">Drive からライブラリを読み込む</string>
+    <string name="drive_sync_explanation">同期ではプレイリスト、お気に入りの曲、固定項目を _app/library.json に双方向マージします。読み込みはクラウドのスナップショットを取得します。</string>
+    <string name="drive_status_connected">接続済み</string>
+    <string name="drive_status_syncing">同期中…</string>
+
+    <!-- Track Info -->
+    <string name="track_info_title">曲の情報</string>
+    <string name="track_info_field_title">タイトル</string>
+    <string name="track_info_field_artist">アーティスト</string>
+    <string name="track_info_field_album">アルバム</string>
+    <string name="track_info_field_format">形式</string>
+    <string name="track_info_field_duration">再生時間</string>
+    <string name="track_info_field_size">ファイルサイズ</string>
+    <string name="track_info_field_folder">フォルダ</string>
+    <string name="track_info_field_file">ファイル名</string>
+    <string name="track_info_field_status">状態</string>
+    <string name="track_info_status_offline">オフライン（端末内）</string>
+    <string name="track_info_status_cloud">Google Drive（クラウド）</string>
+
+    <!-- Settings -->
+    <string name="settings_title">設定</string>
+    <string name="settings_section_appearance">外観</string>
+    <string name="settings_section_library">ライブラリとインポート</string>
+    <string name="settings_section_lyrics">歌詞</string>
+    <string name="settings_section_playback">再生</string>
+    <string name="settings_section_storage">ストレージ</string>
+    <string name="settings_theme_label">テーマ</string>
+    <string name="settings_theme_white_studio">ホワイト</string>
+    <string name="settings_theme_oled_black">ブラック</string>
+    <string name="settings_monochrome_subtitle">すべてのアルバムジャケットをモノクロに変換します</string>
+    <string name="settings_rescan_library">ローカルライブラリを再スキャン</string>
+    <string name="settings_rescan_subtitle">インポート済みファイルのタグとアートワークを更新</string>
+    <string name="settings_google_drive">Google Drive</string>
+    <string name="settings_google_drive_disconnected">Google Drive の音楽ライブラリを接続</string>
+    <string name="settings_lyrics_auto_fetch">歌詞を自動取得 (LRCLIB)</string>
+    <string name="settings_lyrics_auto_fetch_subtitle">同期歌詞をオンラインで自動検索してオフライン保存</string>
+    <string name="settings_lyrics_drive_sync">歌詞キャッシュを Google Drive に同期</string>
+    <string name="settings_lyrics_drive_sync_subtitle">取得・インポートした .lrc を _app/lyrics/ にバックアップ</string>
+    <string name="settings_lyrics_clear_cache">歌詞キャッシュを削除</string>
+    <string name="settings_lyrics_clear_cache_subtitle">この端末に保存されたオフライン歌詞を削除</string>
+    <string name="settings_smooth_fade">一時停止・スキップ時のスムーズフェード</string>
+    <string name="settings_smooth_fade_subtitle">一時停止、再開、曲送り時に音量を滑らかに変化</string>
+    <string name="settings_crossfade">クロスフェード</string>
+    <string name="settings_crossfade_subtitle">曲の終わりと次の曲の始まりを滑らかに繋ぐ</string>
+    <string name="settings_offline_subtitle">未ダウンロードのクラウド曲を無効化しオフラインのみ再生</string>
+    <string name="settings_storage_offline_downloads">オフラインダウンロード</string>
+    <string name="settings_storage_covers_lyrics">ジャケットと歌詞キャッシュ</string>
+    <string name="settings_storage_db">ライブラリデータベース</string>
+    <string name="settings_remove_all_downloads">すべてのダウンロードを削除</string>
+    <string name="settings_remove_downloads_confirm_title">すべてのダウンロードを削除しますか？</string>
+    <string name="settings_remove_downloads_confirm_body">この端末のオフライン音声ファイルをすべて削除します。Google Drive 上の元ファイルは削除されません。</string>
+    <string name="settings_clear_covers_lyrics">ジャケットと歌詞キャッシュを削除</string>
+    <string name="settings_reset_library">ライブラリをリセット</string>
+    <string name="settings_reset_library_subtitle">すべての曲、プレイリスト、キャッシュを削除</string>
+    <string name="settings_reset_confirm_title">ライブラリをリセットしますか？</string>
+    <string name="settings_reset_confirm_body">Mona 内のすべてのインポート済み曲、プレイリスト、オフライン保存、キャッシュを削除します。端末や Google Drive 上の元ファイルは削除されません。</string>
+
+    <!-- Sort Options -->
+    <string name="sort_recently_played">最近再生した順</string>
+    <string name="sort_recently_added">最近追加した順</string>
+    <string name="sort_alphabetical">名前順</string>
+
+    <!-- TV Cast & Devices Sheet -->
+    <string name="devices_section_current">現在のデバイス</string>
+    <string name="devices_section_wifi">Wi-Fi テレビとスピーカー</string>
+    <string name="devices_section_phone_bt">このスマートフォンと Bluetooth</string>
+    <string name="devices_tv_volume">テレビ音量</string>
+    <string name="devices_disconnect">切断</string>
+    <string name="devices_refresh">更新</string>
+    <string name="devices_scanning">Wi-Fi ネットワークをスキャン中…</string>
+    <string name="devices_none_found">同じ Wi-Fi にテレビやスピーカーが見つかりません</string>
+    <string name="devices_wifi_hint">スマートフォンとテレビが同じ Wi-Fi に接続されていることを確認してください。</string>
+    <string name="devices_protocol_cast">Google Cast</string>
+    <string name="devices_protocol_dlna">Wi-Fi テレビ</string>
+    <string name="devices_connecting">接続中…</string>
+    <string name="devices_connected_to">%1$s に接続済み</string>
+    <string name="devices_disconnected_toast">再生をこのスマートフォンに戻しました</string>
+    <string name="devices_switch_to_phone">このスマートフォンで再生</string>
+    <string name="devices_system_output_switcher">Bluetooth とシステム音声</string>
+
+    <!-- Mona Connect -->
+    <string name="devices_section_mona_connect">あなたの Mona デバイス</string>
+    <string name="devices_peer_online">オンライン</string>
+    <string name="devices_peer_same_wifi">同じ Wi-Fi</string>
+    <string name="devices_peer_online_wifi">オンライン · 同じ Wi-Fi</string>
+    <string name="devices_peer_volume">デバイス音量</string>
+    <string name="devices_no_mona_peers">オンラインの Mona デバイスはありません</string>
+    <string name="devices_no_mona_peers_hint">同じ Wi-Fi 上の別端末で Mona を開くか、設定 → Mona Connect で Firebase を設定してください。</string>
+    <string name="settings_section_mona_connect">Mona Connect</string>
+    <string name="settings_connect_device_name">デバイス名</string>
+    <string name="settings_connect_device_name_placeholder">端末名</string>
+    <string name="settings_connect_allow_remote">自分のデバイスからのリモート操作を許可</string>
+    <string name="settings_connect_allow_remote_subtitle">スマートフォンやタブレット間で再生を検出・操作</string>
+    <string name="settings_connect_advanced">詳細設定</string>
+    <string name="settings_connect_firebase_url">Firebase データベース URL</string>
+    <string name="settings_connect_firebase_placeholder">https://your-project-default-rtdb.firebaseio.com</string>
+    <string name="settings_connect_code">接続コード（任意 6 桁）</string>
+    <string name="settings_connect_code_placeholder">例: 482910</string>
+    <string name="settings_connect_code_hint">空欄にすると Google Drive アカウントで自動ペアリングされます。</string>
+    <string name="settings_connect_generate_code">生成</string>
+    <string name="settings_connect_clear_code">クリア</string>
+    <string name="settings_connect_setup_guide">セットアップガイド</string>
+    <string name="settings_connect_setup_title">Mona Connect セットアップ</string>
+    <string name="settings_connect_setup_intro">google-services.json なしで、モバイル回線や Wi-Fi 経由で複数端末の Mona を操作できます：</string>
+    <string name="settings_connect_setup_steps">1. Firebase Console で Realtime Database を作成します。\n2. データベース URL（https://…firebasedatabase.app または .firebaseio.com）を上に貼り付けます。\n3. 両端末で同じ Google Drive アカウントにログインするか、同じ 6 桁のコードを入力します。\n4. 下のセキュリティルールを Firebase Console → Realtime Database → Rules に貼り付けます：</string>
+    <string name="settings_connect_copy_rules">ルールをコピー</string>
+    <string name="settings_connect_save">保存</string>
+
+    <!-- About & Updates -->
+    <string name="settings_section_about_updates">アプリ情報とアップデート</string>
+    <string name="settings_version_format">バージョン %1$s</string>
+    <string name="settings_check_updates">アップデートを確認</string>
+    <string name="settings_checking_updates">確認中…</string>
+    <string name="settings_auto_check_updates">アップデートを自動確認</string>
+    <string name="settings_auto_check_updates_subtitle">24 時間ごとに GitHub Releases をバックグラウンド確認</string>
+    <string name="settings_update_available">アップデートあり：%1$s</string>
+    <string name="settings_update_download_apk">APK をダウンロード</string>
+    <string name="settings_update_downloading">ダウンロード中…</string>
+    <string name="settings_update_cancel">キャンセル</string>
+    <string name="settings_update_open_downloads">ダウンロードを開く</string>
+    <string name="settings_update_download_complete_hint">ダウンロードが完了しました。通知または「ダウンロードを開く」からインストールしてください。</string>
+    <string name="settings_update_repo_label">GitHub リポジトリ (owner/repo)</string>
+    <string name="settings_update_repo_placeholder">username/mona</string>
+    <string name="settings_update_open_releases">Releases を開く</string>
+    <string name="settings_update_up_to_date">最新バージョンです</string>
+    <string name="settings_update_repo_missing">先に詳細設定で GitHub リポジトリ (owner/repo) を設定してください。</string>
+
+    <!-- Multi-Artist & Sharing -->
+    <string name="select_artist_title">アーティストを選択</string>
+    <string name="player_about_artists">アーティスト</string>
+    <string name="library_import_shared_title">共有リンクをインポート</string>
+    <string name="library_import_shared_subtitle">Google Drive の音声・アルバム・プレイリストリンクを開く</string>
+    <string name="share_import_dialog_title">共有リンクをインポート</string>
+    <string name="share_import_dialog_hint">Google Drive のファイルまたはフォルダリンクを貼り付け</string>
+    <string name="share_import_placeholder">https://drive.google.com/…</string>
+    <string name="share_import_open">開く</string>
+    <string name="share_import_paste">貼り付け</string>
+    <string name="share_badge_playlist">共有プレイリスト</string>
+    <string name="share_badge_album">共有アルバム</string>
+    <string name="share_badge_track">共有トラック</string>
+    <string name="share_listen_now">今すぐ再生</string>
+    <string name="share_save_to_drive">マイ Google Drive に保存</string>
+    <string name="share_loading_manifest">共有コレクションを読み込み中…</string>
+    <string name="share_error_title">共有リンクを開けません</string>
+    <string name="share_retry">再試行</string>
+    <string name="share_chooser_title">共有方法</string>
+
+    <!-- Polish 0.9.1 -->
+    <string name="settings_connect_allow_remote_subtitle_v2">同じ Google アカウントでログインした端末間で自動的に動作します。</string>
+    <string name="settings_connect_status_ready">Google アカウントで準備完了</string>
+    <string name="settings_connect_status_ready_peers">Google アカウントで準備完了 · %1$d 台オンライン</string>
+    <string name="settings_connect_status_off">オフ</string>
+    <string name="settings_connect_status_signin">Google Drive にログインしてデバイスを同期</string>
+    <string name="playlist_clear_all">すべてクリア</string>
+    <string name="playlist_pinned_label">固定済み</string>
+
+    <!-- Mona 0.9.2 -->
+    <string name="action_vinyl_mode">レコードモード</string>
+    <string name="output_switcher_title">オーディオ出力</string>
+    <string name="output_switcher_subtitle">再生出力を切り替え</string>
+    <string name="output_switcher_pair_new">新しいデバイスをペアリング</string>
+    <string name="output_switcher_volume">出力音量</string>
+    <string name="output_switcher_this_phone">端末スピーカー</string>
+    <string name="jam_section_title">Mona Jam</string>
+    <string name="jam_section_subtitle">みんなで一緒に聴いてキューを共有</string>
+    <string name="jam_start">Jam を開始</string>
+    <string name="jam_join">Jam に参加</string>
+    <string name="jam_indicator_format">Jam · %1$d 人が視聴中</string>
+    <string name="jam_sheet_title">Mona Jam</string>
+    <string name="jam_sheet_host_subtitle">ライブセッションをホスト中</string>
+    <string name="jam_sheet_guest_remote_subtitle">リモート操作のみ</string>
+    <string name="jam_sheet_guest_listen_subtitle">この端末で再生中</string>
+    <string name="jam_code_label">セッションコード</string>
+    <string name="jam_copy_code">コードをコピー</string>
+    <string name="jam_share_link">リンクを共有</string>
+    <string name="jam_code_copied">Jam コードをコピーしました</string>
+    <string name="jam_participants_header">参加中 (%1$d)</string>
+    <string name="jam_host_badge">ホスト</string>
+    <string name="jam_allow_guest_control">ゲストに再生操作を許可</string>
+    <string name="jam_allow_guest_control_subtitle">ゲストは一時停止・スキップ・シークが可能。全員がキューに追加できます。</string>
+    <string name="jam_end">Jam を終了</string>
+    <string name="jam_leave">Jam から退出</string>
+    <string name="jam_join_title">Jam に参加</string>
+    <string name="jam_join_hint">6 桁のコードを入力するか mona://jam リンクを貼り付け</string>
+    <string name="jam_join_code_placeholder">482917</string>
+    <string name="jam_mode_remote_title">リモート操作のみ</string>
+    <string name="jam_mode_remote_subtitle">ホスト端末を操作して共有キューに曲を追加</string>
+    <string name="jam_mode_listen_title">この端末で聴く</string>
+    <string name="jam_mode_listen_subtitle">自動ズレ補正付きで自分の端末でも同期再生</string>
+    <string name="jam_join_confirm">セッションに参加</string>
+    <string name="jam_session_ended">Jam セッションは終了しました</string>
+    <string name="jam_invalid_code">有効な 6 桁の Jam コードを入力してください</string>
+    <string name="jam_not_found">Jam セッションが見つからないか終了しています</string>
+    <string name="jam_switch_mode_remote">リモート操作のみに切替</string>
+    <string name="jam_switch_mode_listen">この端末で聴くに切替</string>
+    <string name="jam_active_pill">Jam · %1$d 人が視聴中</string>
+    <string name="jam_title">Mona Jam</string>
+    <string name="jam_guest_mode_label">視聴モード</string>
+    <string name="jam_mode_listen_short">この端末で聴く</string>
+    <string name="jam_mode_remote_short">リモートのみ</string>
+    <string name="jam_role_host">ホスト</string>
+    <string name="jam_role_listening">この端末で視聴中</string>
+    <string name="jam_role_remote">リモート操作</string>
+    <string name="jam_end_session">Jam を終了</string>
+    <string name="jam_leave_session">Jam から退出</string>
+    <string name="jam_join_subtitle">6 桁のコードまたは mona://jam リンクを入力</string>
+    <string name="jam_code_input_label">Jam コードまたはリンク</string>
+    <string name="jam_join_button">セッションに参加</string>
+    <string name="settings_last_crash_title">前回のクラッシュレポート</string>
+    <string name="settings_last_crash_subtitle">予期しない終了後に保存されました</string>
+    <string name="settings_last_crash_copy">ログをコピー</string>
+    <string name="settings_last_crash_clear">クリア</string>
+    <string name="settings_last_crash_copied">クラッシュログをコピーしました</string>
+
+    <!-- Mona 0.9.5 -->
+    <string name="player_about_folder">フォルダ</string>
+    <string name="settings_language">言語</string>
+    <string name="language_system_default">システム設定に従う</string>
+    <string name="settings_crossfade_off">オフ</string>
+    <string name="settings_rescan_drive">Google Drive を再スキャン</string>
+    <string name="settings_rescan_drive_subtitle">Music フォルダと共有ショートカットから新しい曲をスキャン</string>
+    <string name="settings_rescan_drive_connect_subtitle">Google Drive を接続してクラウド音楽ライブラリを同期</string>
+    <string name="settings_rescan_drive_syncing">Google Drive をスキャン中…</string>
+    <string name="settings_mona_loader_guide">Mona Loader ガイド</string>
+    <string name="settings_mona_loader_guide_subtitle">曲・歌詞・ジャケットを Google Drive にダウンロード</string>
+
+    <string name="guide_next">次へ</string>
+    <string name="guide_open_github">GitHub で開く</string>
+    <string name="guide_copy_prompt">プロンプトをコピー</string>
+    <string name="guide_prompt_copied">プロンプトをコピーしました</string>
+    <string name="guide_copied_generic">クリップボードにコピーしました</string>
+    <string name="guide_open_link">リンクを開く</string>
+
+    <string name="guide_slide1_title">音楽は Google Drive に保存</string>
+    <string name="guide_slide1_body">Mona は Google Drive / Music フォルダから直接ストリーミング再生します。曲、埋め込みジャケット、同期 .lrc 歌詞、アーティスト写真、プレイリストに対応しています。</string>
+    <string name="guide_slide1_desktop_title">おすすめ：Google Drive for Desktop</string>
+    <string name="guide_slide1_desktop_body">Windows または macOS に Google Drive for Desktop をインストールすると、クラウドの Music フォルダがローカルドライブのように扱え、保存したファイルが自動で Mona に同期されます。</string>
+
+    <string name="guide_slide2_title">AI エージェントでかんたん設定</string>
+    <string name="guide_slide2_body">Antigravity、Claude Code、Codex やその他のターミナル／デスクトップ AI クライアントを使って mona-loader を導入し、曲やアルバム、Spotify CSV プレイリストを直接 Music フォルダへダウンロードできます。</string>
+    <string name="guide_slide2_prompt_text">https://github.com/ookutoimasu/mona/tree/main/tools/mona-loader をクローンまたは確認し、必要に応じて Python の依存パッケージと ffmpeg をインストールして、MONA_MUSIC_DIR を自分の Google Drive の Music フォルダに設定し、曲・アルバム・歌詞を Mona にダウンロードするのを手伝ってください。</string>
+
+    <string name="guide_slide3_title">無料 CLI AI エージェント</string>
+    <string name="guide_slide3_step1">必要に応じて Node.js をインストールし、フォルダ（例：Downloads/mona_loader）を作成して中でターミナルを開きます。</string>
+    <string name="guide_slide3_step2">下の無料 CLI エージェントを起動し、無料プランにサインインしてアクセスを許可します。</string>
+    <string name="guide_slide3_step3">スライド 2 のプロンプトを貼り付けると、エージェントが mona-loader を設定し自動で音楽をダウンロードします。</string>
+
+    <string name="guide_slide4_title">デスクトップアプリと Telegram ボット</string>
+    <string name="guide_slide4_body">ターミナルを使いたくない場合は、拡張機能「Nova Video Saver」で YouTube から音声を取得するか、Telegram ボットを利用できます。</string>
+    <string name="guide_slide4_nova_subtitle">デスクトップダウンローダー（GitHub v1.10 リリース）</string>
+    <string name="guide_slide4_bot_youtube">YouTube Music ダウンローダー</string>
+    <string name="guide_slide4_bot_yandex">Yandex Music ダウンローダー</string>
+    <string name="guide_slide4_tip">ダウンロードした音声ファイルを Google Drive / Music フォルダに入れ、Mona の設定から「Google Drive を再スキャン」をタップしてください。</string>
+
+    <string name="share_add_to_mona_instructions">Mona に追加：\n1. Google Drive でリンクを開く\n2. ⋮ → 整理 → ショートカットを追加 をタップ\n3. Music フォルダを選択\n4. Mona の設定 → %1$s</string>
+
+    <string name="toast_offline_enabled">オフラインモードを有効にしました</string>
+    <string name="toast_offline_disabled">オフラインモードを無効にしました</string>
+
+    <string name="drive_full_rescan">完全再スキャン</string>
+    <string name="drive_sync_up_to_date">ライブラリは最新です</string>
+    <string name="drive_sync_delta_added">+%1$d 追加</string>
+    <string name="drive_sync_delta_updated">%1$d 更新</string>
+    <string name="drive_sync_delta_removed">-%1$d 削除</string>
+    <string name="drive_sync_checking_changes">Google Drive の変更を確認中…</string>
+
+    <!-- Mona 0.9.7 -->
+    <string name="drive_sync_artist_portraits">アーティスト写真を同期中…</string>
+    <string name="settings_show_incomplete_albums">不完全なアルバムを表示</string>
+    <string name="settings_show_incomplete_albums_subtitle">「ライブラリ → アルバム」に一部のみ・単曲のアルバムも含める</string>
+    <string name="library_incomplete_albums_hidden_title">不完全なアルバムは非表示です</string>
+    <string name="library_incomplete_albums_hidden_subtitle">現在ライブラリには一部のみ・単曲のアルバムしかありません。設定から表示できます。</string>
+    <string name="library_open_settings_action">設定を開く</string>
+    <string name="settings_restart_track_on_previous">「前へ」で再生中の曲を最初から再生</string>
+    <string name="settings_restart_track_on_previous_subtitle">3.5 秒以降に「前へ」を押すと前の曲に戻らず現在の曲を頭出しします</string>
+</resources>

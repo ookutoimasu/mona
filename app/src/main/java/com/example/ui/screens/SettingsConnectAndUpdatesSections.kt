@@ -23,10 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.CircularProgressIndicator
@@ -37,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +54,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -254,30 +254,17 @@ fun AboutAndUpdatesSettingsSection(
     onDownloadApk: (GitHubReleaseInfo) -> Unit,
     onCancelDownload: () -> Unit,
     onOpenDownloads: () -> Unit,
-    onSaveGithubRepo: (String) -> Unit,
+    onSaveGithubRepo: (String) -> Unit = {},
     onOpenReleases: () -> Unit,
 ) {
     val glass = LocalMonoGlass.current
     val context = LocalContext.current
-    var repoInput by remember(preferences.githubReleasesRepo) {
-        mutableStateOf(preferences.githubReleasesRepo.ifBlank { DEFAULT_GITHUB_RELEASES_REPO })
-    }
-    var advancedExpanded by remember { mutableStateOf(false) }
     var lastCrashReport by remember { mutableStateOf(CrashReportStore.readReport(context)) }
     val copiedToastText = stringResource(R.string.settings_last_crash_copied)
 
     val cardFill = if (glass.isOledDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.045f)
-    val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = glass.textPrimary,
-        unfocusedTextColor = glass.textPrimary,
-        focusedBorderColor = glass.textPrimary.copy(alpha = 0.65f),
-        unfocusedBorderColor = glass.divider,
-        cursorColor = glass.textPrimary,
-        focusedLabelColor = glass.textSecondary,
-        unfocusedLabelColor = glass.textMuted,
-        focusedPlaceholderColor = glass.textMuted,
-        unfocusedPlaceholderColor = glass.textMuted,
-    )
+    val compactPillBg = if (glass.isOledDark) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.64f)
+    val compactPillBorder = if (glass.isOledDark) Color.White.copy(alpha = 0.24f) else Color.Black.copy(alpha = 0.10f)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -319,39 +306,64 @@ fun AboutAndUpdatesSettingsSection(
                             color = glass.textSecondary,
                         )
                     }
-                    LiquidPillButton(
-                        onClick = onCheckForUpdates,
-                        enabled = !updateState.isChecking,
-                        horizontalPadding = 14.dp,
-                        useBackdropBlur = false,
-                        testTag = "settings_check_updates_btn",
+                    Box(
+                        modifier = Modifier
+                            .testTag("settings_check_updates_btn")
+                            .minimumInteractiveComponentSize()
+                            .clickable(
+                                enabled = !updateState.isChecking,
+                                role = Role.Button,
+                                onClick = onCheckForUpdates,
+                            ),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        if (updateState.isChecking) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(14.dp),
-                                strokeWidth = 1.8.dp,
-                                color = glass.textPrimary,
-                                trackColor = glass.textPrimary.copy(alpha = 0.14f),
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.settings_checking_updates),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = glass.textPrimary,
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Rounded.Refresh,
-                                contentDescription = null,
-                                tint = glass.textPrimary,
-                                modifier = Modifier.size(15.dp),
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.settings_check_updates),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = glass.textPrimary,
-                            )
+                        Row(
+                            modifier = Modifier
+                                .height(36.dp)
+                                .clip(CircleShape)
+                                .background(compactPillBg)
+                                .border(0.8.dp, compactPillBorder, CircleShape)
+                                .padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            if (updateState.isChecking) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(13.dp),
+                                    strokeWidth = 1.6.dp,
+                                    color = glass.textPrimary,
+                                    trackColor = glass.textPrimary.copy(alpha = 0.14f),
+                                )
+                                Text(
+                                    text = stringResource(R.string.settings_checking_updates),
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Medium,
+                                    ),
+                                    color = glass.textPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    softWrap = false,
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Rounded.Refresh,
+                                    contentDescription = null,
+                                    tint = glass.textPrimary,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.settings_check_updates),
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Medium,
+                                    ),
+                                    color = glass.textPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    softWrap = false,
+                                )
+                            }
                         }
                     }
                 }
@@ -557,86 +569,36 @@ fun AboutAndUpdatesSettingsSection(
 
                 HorizontalDivider(color = glass.divider)
 
-                // Collapsible Advanced (GitHub repository + Open Releases)
-                Row(
+                // Full-width optical glass pill CTA matching "Check for updates" (no arrow or icons)
+                Box(
                     modifier = Modifier
-                        .testTag("settings_updates_advanced_toggle")
+                        .testTag("settings_open_releases_btn")
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { advancedExpanded = !advancedExpanded }
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                        .minimumInteractiveComponentSize()
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button, onClick = onOpenReleases),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = stringResource(R.string.settings_connect_advanced),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = glass.textPrimary,
-                    )
-                    Icon(
-                        imageVector = if (advancedExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                        contentDescription = null,
-                        tint = glass.textSecondary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-
-                AnimatedVisibility(
-                    visible = advancedExpanded,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            OutlinedTextField(
-                                value = repoInput,
-                                onValueChange = { repoInput = it.trim() },
-                                label = { Text(stringResource(R.string.settings_update_repo_label)) },
-                                placeholder = { Text(stringResource(R.string.settings_update_repo_placeholder)) },
-                                singleLine = true,
-                                shape = RoundedCornerShape(14.dp),
-                                colors = fieldColors,
-                                modifier = Modifier
-                                    .testTag("settings_update_repo_input")
-                                    .weight(1f),
-                            )
-                            LiquidPillButton(
-                                onClick = { onSaveGithubRepo(repoInput) },
-                                horizontalPadding = 14.dp,
-                                useBackdropBlur = false,
-                                testTag = "settings_update_save_repo_btn",
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.settings_connect_save),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = glass.textPrimary,
-                                )
-                            }
-                        }
-
-                        LiquidPillButton(
-                            onClick = onOpenReleases,
-                            modifier = Modifier.fillMaxWidth(),
-                            useBackdropBlur = false,
-                            testTag = "settings_open_releases_btn",
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                                contentDescription = null,
-                                tint = glass.textPrimary,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.settings_update_open_releases),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = glass.textPrimary,
-                            )
-                        }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(44.dp)
+                            .clip(CircleShape)
+                            .background(compactPillBg)
+                            .border(0.8.dp, compactPillBorder, CircleShape)
+                            .padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_update_open_releases),
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                            ),
+                            color = glass.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
 

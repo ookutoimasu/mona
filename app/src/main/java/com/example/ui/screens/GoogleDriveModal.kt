@@ -116,6 +116,7 @@ fun GoogleDriveModal(
     onSelectRootFolder: (DriveFolderItem) -> Unit,
     onSyncWithDrive: () -> Unit,
     onLoadLibraryFromDrive: () -> Unit,
+    onFullRescanDrive: () -> Unit = {},
     onCopiedFeedback: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -294,6 +295,7 @@ fun GoogleDriveModal(
                             },
                             onSyncWithDrive = onSyncWithDrive,
                             onLoadLibraryFromDrive = onLoadLibraryFromDrive,
+                            onFullRescanDrive = onFullRescanDrive,
                         )
                     }
 
@@ -655,6 +657,7 @@ private fun ConnectedDriveSection(
     onOpenInDriveWeb: () -> Unit,
     onSyncWithDrive: () -> Unit,
     onLoadLibraryFromDrive: () -> Unit,
+    onFullRescanDrive: () -> Unit = {},
 ) {
     val glass = LocalMonoGlass.current
     val displayName = preferences.driveAccountName.ifBlank { "Google Account" }
@@ -968,6 +971,31 @@ private fun ConnectedDriveSection(
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = glass.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            LiquidPillButton(
+                onClick = onFullRescanDrive,
+                enabled = !syncProgress.isSyncing,
+                modifier = Modifier.fillMaxWidth(),
+                useBackdropBlur = false,
+                testTag = "drive_full_rescan_button",
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Sync,
+                    contentDescription = null,
+                    tint = glass.textSecondary,
+                    modifier = Modifier.size(17.dp),
+                )
+                Text(
+                    text = stringResource(R.string.drive_full_rescan),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = glass.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 

@@ -1,0 +1,469 @@
+<resources>
+    <string name="app_name">Mona</string>
+    <string name="notification_channel_name">Mona प्लेबैक</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">होम</string>
+    <string name="nav_search">खोजें</string>
+    <string name="nav_library">लाइब्रेरी</string>
+
+    <!-- Filters & Tabs -->
+    <string name="filter_all">सभी</string>
+    <string name="filter_songs">गाने</string>
+    <string name="filter_artists">कलाकार</string>
+    <string name="filter_albums">एल्बम</string>
+    <string name="filter_playlists">प्लेलिस्ट</string>
+    <string name="filter_folders">फ़ोल्डर</string>
+    <string name="filter_downloaded">डाउनलोड किए गए</string>
+    <string name="library_liked_songs">पसंदीदा गाने</string>
+    <string name="library_sort">क्रमबद्ध करें</string>
+    <string name="library_empty_section">यहाँ अभी कुछ नहीं है</string>
+    <string name="library_create_sheet_title">बनाएँ</string>
+    <string name="library_create_playlist_title">प्लेलिस्ट</string>
+    <string name="library_create_playlist_subtitle">अपने गानों से प्लेलिस्ट बनाएँ</string>
+    <string name="library_import_files_title">फ़ाइलें आयात करें</string>
+    <string name="library_import_files_subtitle">डिवाइस से MP3, FLAC या M4A ट्रैक जोड़ें</string>
+    <string name="library_import_folder_title">फ़ोल्डर आयात करें</string>
+    <string name="library_import_folder_subtitle">फ़ोन पर संगीत फ़ोल्डर स्कैन करें</string>
+
+    <!-- Actions & Controls -->
+    <string name="action_import_files">ऑडियो फ़ाइलें आयात करें</string>
+    <string name="action_import_folder">फ़ोल्डर आयात करें</string>
+    <string name="action_create_playlist">प्लेलिस्ट बनाएँ</string>
+    <string name="action_play_pause">चलाएँ या रोकें</string>
+    <string name="action_shuffle">शफ़ल</string>
+    <string name="action_next_track">अगला ट्रैक</string>
+    <string name="action_prev_track">पिछला ट्रैक</string>
+    <string name="action_like">पसंद करें</string>
+    <string name="action_repeat">दोहराएँ</string>
+    <string name="action_queue">कतार</string>
+    <string name="action_lyrics">बोल</string>
+    <string name="action_devices">डिवाइस</string>
+    <string name="action_back">वापस</string>
+    <string name="action_clear">साफ़ करें</string>
+    <string name="action_edit">संपादित करें</string>
+    <string name="action_done">हो गया</string>
+    <string name="action_reorder">क्रम बदलें</string>
+    <string name="action_remove_count">हटाएँ (%1$d)</string>
+    <string name="action_select_all">सभी चुनें</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_save">सहेजें</string>
+    <string name="action_create">बनाएँ</string>
+    <string name="action_reset">रीसेट</string>
+    <string name="action_timer">टाइमर</string>
+    <string name="action_more_options">अधिक विकल्प</string>
+    <string name="action_collapse_player">प्लेयर छोटा करें</string>
+    <string name="action_theme_toggle">थीम बदलें</string>
+    <string name="action_offline_toggle">ऑफ़लाइन मोड</string>
+    <string name="action_monochrome_covers">मोनोक्रोम कवर</string>
+
+    <!-- Menus -->
+    <string name="menu_play_next">अगला चलाएँ</string>
+    <string name="menu_add_to_queue">कतार में जोड़ें</string>
+    <string name="menu_add_to_playlist">प्लेलिस्ट में जोड़ें</string>
+    <string name="menu_go_to_album">एल्बम पर जाएँ</string>
+    <string name="menu_go_to_artist">कलाकार पर जाएँ</string>
+    <string name="menu_track_info">ट्रैक जानकारी</string>
+    <string name="menu_sleep_timer">स्लीप टाइमर</string>
+    <string name="menu_remove_from_playlist">प्लेलिस्ट से हटाएँ</string>
+    <string name="menu_remove_from_library">लाइब्रेरी से हटाएँ</string>
+    <string name="menu_rename_playlist">प्लेलिस्ट का नाम बदलें</string>
+    <string name="menu_delete_playlist">प्लेलिस्ट हटाएँ</string>
+
+    <!-- Home, Search & Detail -->
+    <string name="home_recently_played">हाल ही में चलाए गए</string>
+    <string name="home_recently_added">हाल ही में जोड़े गए</string>
+    <string name="home_all_songs">सभी गाने</string>
+    <string name="search_placeholder">गाने, कलाकार, एल्बम, फ़ोल्डर खोजें…</string>
+    <string name="search_recent_title">हालिया खोजें</string>
+    <string name="search_browse_title">लाइब्रेरी ब्राउज़ करें</string>
+    <string name="search_no_results">“%1$s” के लिए कोई परिणाम नहीं</string>
+    <string name="detail_empty_tracks">इस संग्रह में अभी कोई गाना नहीं है</string>
+
+    <!-- Playlists -->
+    <string name="playlist_add_to_title">प्लेलिस्ट में जोड़ें</string>
+    <string name="playlist_new">नई प्लेलिस्ट</string>
+    <string name="playlist_none_yet">अभी कोई प्लेलिस्ट नहीं</string>
+    <string name="playlist_create_title">अपनी प्लेलिस्ट को नाम दें</string>
+    <string name="playlist_details_title">नाम और विवरण</string>
+    <string name="playlist_name_label">नाम</string>
+    <string name="playlist_name_hint">प्लेलिस्ट का नाम</string>
+    <string name="playlist_description_label">विवरण</string>
+    <string name="playlist_description_hint">वैकल्पिक विवरण जोड़ें</string>
+    <string name="playlist_change_cover">प्लेलिस्ट कवर बदलें</string>
+    <string name="playlist_add_songs_cta">+ इस प्लेलिस्ट में जोड़ें</string>
+    <string name="playlist_add_songs_title">इस प्लेलिस्ट में जोड़ें</string>
+    <string name="playlist_add_songs_search">आप क्या जोड़ना चाहेंगे?</string>
+    <string name="playlist_edit_title">प्लेलिस्ट संपादित करें</string>
+    <string name="playlist_select">चुनें</string>
+    <string name="playlist_delete_confirm_prompt">इस प्लेलिस्ट को स्थायी रूप से हटाएँ?</string>
+    <string name="playlist_delete_confirm">“%1$s” को हटाएँ?</string>
+    <string name="detail_badge_playlist">प्लेलिस्ट</string>
+    <string name="detail_badge_folder">फ़ोल्डर</string>
+    <string name="action_delete">हटाएँ</string>
+    <string name="action_remove">हटाएँ</string>
+    <string name="action_close">बंद करें</string>
+    <string name="action_share">शेयर करें</string>
+    <string name="action_download">डाउनलोड</string>
+    <string name="action_cancel_download">डाउनलोड रद्द करें</string>
+    <string name="action_remove_download">डाउनलोड हटाएँ</string>
+    <string name="action_downloaded">डाउनलोड हो गया</string>
+    <string name="action_retry">पुनः प्रयास</string>
+    <string name="action_import_lrc">.lrc आयात करें</string>
+    <string name="action_copy">कॉपी करें</string>
+    <string name="action_see_more">…और देखें</string>
+    <string name="action_show_less">कम दिखाएँ</string>
+    <string name="menu_pin_playlist">प्लेलिस्ट पिन करें</string>
+    <string name="menu_unpin_playlist">प्लेलिस्ट अनपिन करें</string>
+    <string name="menu_pin_album">एल्बम पिन करें</string>
+    <string name="menu_unpin_album">एल्बम अनपिन करें</string>
+    <string name="menu_pin_folder">फ़ोल्डर पिन करें</string>
+    <string name="menu_unpin_folder">फ़ोल्डर अनपिन करें</string>
+    <string name="menu_add_to_other_playlist">अन्य प्लेलिस्ट में जोड़ें</string>
+    <string name="player_about_track">इस ट्रैक के बारे में</string>
+    <string name="player_about_album">एल्बम</string>
+    <string name="player_about_artist">कलाकार</string>
+    <string name="player_about_year_track">रिलीज़</string>
+    <string name="player_about_source">फ़ोल्डर</string>
+    <string name="player_about_audio">ऑडियो</string>
+    <string name="lyrics_card_empty">कोई बोल नहीं मिले</string>
+    <string name="lyrics_searching">बोल खोजे जा रहे हैं…</string>
+    <string name="lyrics_offline_hint">ऑफ़लाइन मोड चालू है। सिंक किए गए बोल पाने के लिए ऑनलाइन हों या स्थानीय .lrc फ़ाइल आयात करें।</string>
+    <string name="action_expand_lyrics">बोल बड़ा करें</string>
+
+    <!-- Empty & Import States -->
+    <string name="empty_library_title">आपकी लाइब्रेरी खाली है</string>
+    <string name="empty_library_subtitle">अपने डिवाइस से MP3, FLAC, M4A, OGG या WAV ऑडियो आयात करें। टैग, कवर आर्ट और एम्बेडेड बोल अपने आप पढ़ लिए जाते हैं।</string>
+    <string name="import_reading_tags">टैग और कवर आर्ट पढ़ा जा रहा है…</string>
+
+    <!-- Queue & Sleep Timer -->
+    <string name="queue_title">कतार</string>
+    <string name="queue_now_playing">अभी चल रहा है</string>
+    <string name="queue_up_next">आगे चलेंगे</string>
+    <string name="queue_empty">आपकी कतार खाली है</string>
+    <string name="queue_swipe_like_added">पसंदीदा गानों में जोड़ा गया</string>
+    <string name="queue_swipe_like_removed">पसंदीदा गानों से हटाया गया</string>
+    <string name="queue_swipe_removed">कतार से हटाया गया</string>
+    <string name="sleep_timer_title">स्लीप टाइमर</string>
+    <string name="sleep_timer_off">बंद</string>
+    <string name="sleep_timer_15m">15 मि</string>
+    <string name="sleep_timer_30m">30 मि</string>
+    <string name="sleep_timer_45m">45 मि</string>
+    <string name="sleep_timer_60m">60 मि</string>
+    <string name="sleep_timer_end_of_track">ट्रैक के अंत में</string>
+    <string name="sleep_timer_active">%1$s शेष</string>
+
+    <!-- Devices -->
+    <string name="devices_title">डिवाइस</string>
+    <string name="devices_subtitle">ऑडियो आउटपुट और वायरलेस प्लेबैक</string>
+    <string name="devices_this_phone">यह फ़ोन</string>
+    <string name="devices_active_output">सक्रिय आउटपुट: %1$s</string>
+    <string name="devices_bluetooth_settings">Bluetooth और ऑडियो आउटपुट</string>
+    <string name="devices_stage2_title">Wi-Fi Connect और Google Cast</string>
+    <string name="devices_stage2_desc">डिवाइसों के बीच प्लेबैक सिंक और स्पीकर या Google TV पर कास्टिंग उपलब्ध है।</string>
+
+    <!-- Lyrics -->
+    <string name="lyrics_title">बोल</string>
+    <string name="lyrics_empty_title">कोई बोल नहीं मिले</string>
+    <string name="lyrics_empty_subtitle">LRCLIB से ऑनलाइन खोज पुनः प्रयास करें या स्थानीय .lrc फ़ाइल आयात करें।</string>
+
+    <!-- Google Drive -->
+    <string name="drive_connect_title">Google Drive कनेक्ट करें</string>
+    <string name="drive_connect_subtitle">Drive से सीधे स्ट्रीम करें, प्लेलिस्ट व पसंदीदा सिंक करें और ऑफ़लाइन सुनने के लिए एल्बम सहेजें।</string>
+    <string name="drive_client_id_label">OAuth क्लाइंट ID (Android)</string>
+    <string name="drive_client_id_placeholder">1234567890-xxxx.apps.googleusercontent.com</string>
+    <string name="drive_sign_in_google">Google से साइन इन करें</string>
+    <string name="drive_sign_out">साइन आउट</string>
+    <string name="drive_advanced_title">उन्नत</string>
+    <string name="drive_custom_client_id_hint">वैकल्पिक — Mona की बिल्ट-इन क्लाइंट ID के लिए खाली छोड़ें</string>
+    <string name="drive_setup_guide_title">सेटअप गाइड</string>
+    <string name="drive_setup_steps">1. Google Cloud Console → APIs &amp; Services खोलें और Google Drive API सक्षम करें।\n2. OAuth सहमति स्क्रीन कॉन्फ़िगर करें और स्वयं को टेस्ट उपयोगकर्ता जोड़ें।\n3. Credentials में नीचे दिए गए Package Name और SHA-1 से Android OAuth Client ID बनाएँ।\n4. ऊपर Client ID पेस्ट करें और Google से साइन इन करें टैप करें।</string>
+    <string name="drive_setup_custom_uri_reminder">महत्वपूर्ण: Google Cloud Console में Android OAuth Client ID → Advanced settings में “Enable custom URI scheme” जरूर चालू करें।</string>
+    <string name="drive_field_package_name">पैकेज नाम</string>
+    <string name="drive_field_sha1">APK SHA-1 फ़िंगरप्रिंट</string>
+    <string name="drive_field_redirect_uri">रीडायरेक्ट URI</string>
+    <string name="drive_field_scopes">OAuth स्कोप</string>
+    <string name="drive_music_folder_label">संगीत फ़ोल्डर</string>
+    <string name="drive_change_folder_hint">फ़ोल्डर चुनने के लिए टैप करें</string>
+    <string name="drive_choose_folder">Drive फ़ोल्डर चुनें</string>
+    <string name="drive_select_folder">फ़ोल्डर चुनें</string>
+    <string name="drive_no_subfolders">इस डायरेक्टरी में कोई सबफ़ोल्डर नहीं है</string>
+    <string name="drive_open_in_google_drive">Google Drive में खोलें</string>
+    <string name="drive_library_sync_title">क्लाउड लाइब्रेरी</string>
+    <string name="drive_sync_action">Google Drive के साथ सिंक करें</string>
+    <string name="drive_load_library_action">Drive से लाइब्रेरी लोड करें</string>
+    <string name="drive_sync_explanation">सिंक प्लेलिस्ट, पसंदीदा गाने और पिन को _app/library.json में दोनों तरफ़ मर्ज करता है। लाइब्रेरी लोड करना क्लाउड स्नैपशॉट लाता है।</string>
+    <string name="drive_status_connected">कनेक्टेड</string>
+    <string name="drive_status_syncing">सिंक हो रहा है…</string>
+
+    <!-- Track Info -->
+    <string name="track_info_title">ट्रैक जानकारी</string>
+    <string name="track_info_field_title">शीर्षक</string>
+    <string name="track_info_field_artist">कलाकार</string>
+    <string name="track_info_field_album">एल्बम</string>
+    <string name="track_info_field_format">फ़ॉर्मैट</string>
+    <string name="track_info_field_duration">अवधि</string>
+    <string name="track_info_field_size">फ़ाइल आकार</string>
+    <string name="track_info_field_folder">फ़ोल्डर</string>
+    <string name="track_info_field_file">फ़ाइल नाम</string>
+    <string name="track_info_field_status">स्थिति</string>
+    <string name="track_info_status_offline">ऑफ़लाइन (डिवाइस पर)</string>
+    <string name="track_info_status_cloud">Google Drive (क्लाउड)</string>
+
+    <!-- Settings -->
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_section_appearance">दिखावट</string>
+    <string name="settings_section_library">लाइब्रेरी और आयात</string>
+    <string name="settings_section_lyrics">बोल</string>
+    <string name="settings_section_playback">प्लेबैक</string>
+    <string name="settings_section_storage">स्टोरेज</string>
+    <string name="settings_theme_label">थीम</string>
+    <string name="settings_theme_white_studio">सफ़ेद</string>
+    <string name="settings_theme_oled_black">काला</string>
+    <string name="settings_monochrome_subtitle">सभी एल्बम कवर को मोनोक्रोम में बदलें</string>
+    <string name="settings_rescan_library">स्थानीय लाइब्रेरी फिर से स्कैन करें</string>
+    <string name="settings_rescan_subtitle">आयात की गई फ़ाइलों के टैग और कवर रीफ़्रेश करें</string>
+    <string name="settings_google_drive">Google Drive</string>
+    <string name="settings_google_drive_disconnected">अपनी Google Drive संगीत लाइब्रेरी कनेक्ट करें</string>
+    <string name="settings_lyrics_auto_fetch">बोल स्वतः प्राप्त करें (LRCLIB)</string>
+    <string name="settings_lyrics_auto_fetch_subtitle">ऑनलाइन सिंक किए गए बोल खोजें और ऑफ़लाइन सहेजें</string>
+    <string name="settings_lyrics_drive_sync">बोल कैश Google Drive से सिंक करें</string>
+    <string name="settings_lyrics_drive_sync_subtitle">प्राप्त व आयातित .lrc फ़ाइलों को _app/lyrics/ में बैकअप करें</string>
+    <string name="settings_lyrics_clear_cache">बोल कैश साफ़ करें</string>
+    <string name="settings_lyrics_clear_cache_subtitle">इस डिवाइस से सहेजे गए ऑफ़लाइन बोल हटाएँ</string>
+    <string name="settings_smooth_fade">रोकने और स्किप पर स्मूद फ़ेड</string>
+    <string name="settings_smooth_fade_subtitle">रोकने, फिर शुरू करने और ट्रैक बदलने पर कोमल वॉल्यूम बदलाव</string>
+    <string name="settings_crossfade">क्रॉसफ़ेड</string>
+    <string name="settings_crossfade_subtitle">एक गाने के अंत को अगले गाने में सहजता से मिलाएँ</string>
+    <string name="settings_offline_subtitle">बिना डाउनलोड वाले क्लाउड गाने बंद करें और केवल ऑफ़लाइन चलाएँ</string>
+    <string name="settings_storage_offline_downloads">ऑफ़लाइन डाउनलोड</string>
+    <string name="settings_storage_covers_lyrics">कवर और बोल कैश</string>
+    <string name="settings_storage_db">लाइब्रेरी डेटाबेस</string>
+    <string name="settings_remove_all_downloads">सभी डाउनलोड हटाएँ</string>
+    <string name="settings_remove_downloads_confirm_title">सभी डाउनलोड हटाएँ?</string>
+    <string name="settings_remove_downloads_confirm_body">यह इस डिवाइस से सभी ऑफ़लाइन ऑडियो फ़ाइलें हटा देगा। Google Drive की मूल फ़ाइलें कभी नहीं हटाई जातीं।</string>
+    <string name="settings_clear_covers_lyrics">कवर और बोल कैश साफ़ करें</string>
+    <string name="settings_reset_library">लाइब्रेरी रीसेट करें</string>
+    <string name="settings_reset_library_subtitle">सभी ट्रैक, प्लेलिस्ट और कैश हटाएँ</string>
+    <string name="settings_reset_confirm_title">लाइब्रेरी रीसेट करें?</string>
+    <string name="settings_reset_confirm_body">यह Mona से सभी आयातित ट्रैक, प्लेलिस्ट, ऑफ़लाइन डाउनलोड और कैश किए गए कवर हटा देगा। डिवाइस या Google Drive की मूल फ़ाइलें सुरक्षित रहेंगी।</string>
+
+    <!-- Sort Options -->
+    <string name="sort_recently_played">हाल में चलाए गए</string>
+    <string name="sort_recently_added">हाल में जोड़े गए</string>
+    <string name="sort_alphabetical">वर्णमाला क्रम</string>
+
+    <!-- TV Cast & Devices Sheet -->
+    <string name="devices_section_current">वर्तमान डिवाइस</string>
+    <string name="devices_section_wifi">Wi-Fi टीवी और स्पीकर</string>
+    <string name="devices_section_phone_bt">यह फ़ोन और Bluetooth</string>
+    <string name="devices_tv_volume">टीवी वॉल्यूम</string>
+    <string name="devices_disconnect">डिस्कनेक्ट करें</string>
+    <string name="devices_refresh">रीफ़्रेश</string>
+    <string name="devices_scanning">Wi-Fi नेटवर्क स्कैन हो रहा है…</string>
+    <string name="devices_none_found">इस Wi-Fi नेटवर्क पर कोई टीवी या स्पीकर नहीं मिला</string>
+    <string name="devices_wifi_hint">सुनिश्चित करें कि आपका फ़ोन और टीवी एक ही Wi-Fi नेटवर्क पर हों।</string>
+    <string name="devices_protocol_cast">Google Cast</string>
+    <string name="devices_protocol_dlna">Wi-Fi टीवी</string>
+    <string name="devices_connecting">कनेक्ट हो रहा है…</string>
+    <string name="devices_connected_to">%1$s से कनेक्टेड</string>
+    <string name="devices_disconnected_toast">प्लेबैक इस फ़ोन पर वापस आ गया</string>
+    <string name="devices_switch_to_phone">प्लेबैक इस फ़ोन पर स्विच करें</string>
+    <string name="devices_system_output_switcher">Bluetooth और सिस्टम ऑडियो</string>
+
+    <!-- Mona Connect -->
+    <string name="devices_section_mona_connect">आपके Mona डिवाइस</string>
+    <string name="devices_peer_online">ऑनलाइन</string>
+    <string name="devices_peer_same_wifi">समान Wi-Fi</string>
+    <string name="devices_peer_online_wifi">ऑनलाइन · समान Wi-Fi</string>
+    <string name="devices_peer_volume">डिवाइस वॉल्यूम</string>
+    <string name="devices_no_mona_peers">कोई अन्य Mona डिवाइस ऑनलाइन नहीं है</string>
+    <string name="devices_no_mona_peers_hint">समान Wi-Fi पर किसी अन्य फ़ोन में Mona खोलें या सेटिंग्स → Mona Connect में Firebase सेट करें।</string>
+    <string name="settings_section_mona_connect">Mona Connect</string>
+    <string name="settings_connect_device_name">डिवाइस नाम</string>
+    <string name="settings_connect_device_name_placeholder">फ़ोन का नाम</string>
+    <string name="settings_connect_allow_remote">मेरे डिवाइसों से रिमोट नियंत्रण अनुमति दें</string>
+    <string name="settings_connect_allow_remote_subtitle">अपने फ़ोन और टैबलेट के बीच प्लेबैक खोजें और नियंत्रित करें</string>
+    <string name="settings_connect_advanced">उन्नत</string>
+    <string name="settings_connect_firebase_url">Firebase डेटाबेस URL</string>
+    <string name="settings_connect_firebase_placeholder">https://your-project-default-rtdb.firebaseio.com</string>
+    <string name="settings_connect_code">कनेक्ट कोड (वैकल्पिक 6 अंक)</string>
+    <string name="settings_connect_code_placeholder">जैसे 482910</string>
+    <string name="settings_connect_code_hint">अपने Google Drive खाते से स्वतः पेयर करने के लिए खाली छोड़ें।</string>
+    <string name="settings_connect_generate_code">बनाएँ</string>
+    <string name="settings_connect_clear_code">साफ़ करें</string>
+    <string name="settings_connect_setup_guide">सेटअप गाइड</string>
+    <string name="settings_connect_setup_title">Mona Connect सेटअप</string>
+    <string name="settings_connect_setup_intro">google-services.json के बिना मोबाइल डेटा या Wi-Fi पर फ़ोन और टैबलेट के बीच Mona नियंत्रित करें:</string>
+    <string name="settings_connect_setup_steps">1. Firebase Console खोलें और Realtime Database बनाएँ।\n2. डेटाबेस URL (https://…firebasedatabase.app या .firebaseio.com) कॉपी करके ऊपर पेस्ट करें।\n3. दोनों डिवाइस पर एक ही Google Drive खाते से साइन इन करें या एक ही 6-अंक का कोड दर्ज करें।\n4. नीचे दिए नियम Firebase Console → Realtime Database → Rules में पेस्ट करें:</string>
+    <string name="settings_connect_copy_rules">नियम कॉपी करें</string>
+    <string name="settings_connect_save">सहेजें</string>
+
+    <!-- About & Updates -->
+    <string name="settings_section_about_updates">परिचय और अपडेट</string>
+    <string name="settings_version_format">संस्करण %1$s</string>
+    <string name="settings_check_updates">अपडेट जाँचें</string>
+    <string name="settings_checking_updates">जाँच हो रही है…</string>
+    <string name="settings_auto_check_updates">ऑटो-चेक अपडेट</string>
+    <string name="settings_auto_check_updates_subtitle">हर 24 घंटे में GitHub Releases की शांत जाँच</string>
+    <string name="settings_update_available">अपडेट उपलब्ध: %1$s</string>
+    <string name="settings_update_download_apk">APK डाउनलोड करें</string>
+    <string name="settings_update_downloading">डाउनलोड हो रहा है…</string>
+    <string name="settings_update_cancel">रद्द करें</string>
+    <string name="settings_update_open_downloads">डाउनलोड खोलें</string>
+    <string name="settings_update_download_complete_hint">डाउनलोड पूरा हुआ। इंस्टॉल करने के लिए सिस्टम नोटिफ़िकेशन या डाउनलोड खोलें टैप करें।</string>
+    <string name="settings_update_repo_label">GitHub रिपॉजिटरी (owner/repo)</string>
+    <string name="settings_update_repo_placeholder">username/mona</string>
+    <string name="settings_update_open_releases">Releases खोलें</string>
+    <string name="settings_update_up_to_date">आप नवीनतम संस्करण पर हैं</string>
+    <string name="settings_update_repo_missing">पहले उन्नत सेटिंग्स में GitHub रिपॉजिटरी (owner/repo) सेट करें।</string>
+
+    <!-- Multi-Artist & Sharing -->
+    <string name="select_artist_title">कलाकार चुनें</string>
+    <string name="player_about_artists">कलाकार</string>
+    <string name="library_import_shared_title">शेयर लिंक आयात करें</string>
+    <string name="library_import_shared_subtitle">Google Drive ऑडियो, एल्बम या प्लेलिस्ट लिंक खोलें</string>
+    <string name="share_import_dialog_title">शेयर लिंक आयात करें</string>
+    <string name="share_import_dialog_hint">Google Drive फ़ाइल या फ़ोल्डर लिंक पेस्ट करें</string>
+    <string name="share_import_placeholder">https://drive.google.com/…</string>
+    <string name="share_import_open">खोलें</string>
+    <string name="share_import_paste">पेस्ट करें</string>
+    <string name="share_badge_playlist">शेयर प्लेलिस्ट</string>
+    <string name="share_badge_album">शेयर एल्बम</string>
+    <string name="share_badge_track">शेयर ट्रैक</string>
+    <string name="share_listen_now">अभी सुनें</string>
+    <string name="share_save_to_drive">मेरे Google Drive में सहेजें</string>
+    <string name="share_loading_manifest">शेयर संग्रह लोड हो रहा है…</string>
+    <string name="share_error_title">शेयर लिंक खोला नहीं जा सका</string>
+    <string name="share_retry">पुनः प्रयास</string>
+    <string name="share_chooser_title">इसके द्वारा शेयर करें</string>
+
+    <!-- Polish 0.9.1 -->
+    <string name="settings_connect_allow_remote_subtitle_v2">आपके Google खाते से साइन इन किए गए डिवाइसों पर स्वतः काम करता है।</string>
+    <string name="settings_connect_status_ready">Google खाते से तैयार</string>
+    <string name="settings_connect_status_ready_peers">Google खाते से तैयार · %1$d ऑनलाइन</string>
+    <string name="settings_connect_status_off">बंद</string>
+    <string name="settings_connect_status_signin">डिवाइस सिंक करने के लिए Google Drive में साइन इन करें</string>
+    <string name="playlist_clear_all">सभी साफ़ करें</string>
+    <string name="playlist_pinned_label">पिन किया गया</string>
+
+    <!-- Mona 0.9.2 -->
+    <string name="action_vinyl_mode">विनाइल मोड</string>
+    <string name="output_switcher_title">ऑडियो आउटपुट</string>
+    <string name="output_switcher_subtitle">प्लेबैक आउटपुट बदलें</string>
+    <string name="output_switcher_pair_new">नया डिवाइस पेयर करें</string>
+    <string name="output_switcher_volume">आउटपुट वॉल्यूम</string>
+    <string name="output_switcher_this_phone">फ़ोन स्पीकर</string>
+    <string name="jam_section_title">Mona Jam</string>
+    <string name="jam_section_subtitle">साथ मिलकर सुनें और साझा कतार बनाएँ</string>
+    <string name="jam_start">Jam शुरू करें</string>
+    <string name="jam_join">Jam में शामिल हों</string>
+    <string name="jam_indicator_format">Jam · %1$d सुन रहे हैं</string>
+    <string name="jam_sheet_title">Mona Jam</string>
+    <string name="jam_sheet_host_subtitle">लाइव सत्र होस्ट हो रहा है</string>
+    <string name="jam_sheet_guest_remote_subtitle">केवल रिमोट नियंत्रण</string>
+    <string name="jam_sheet_guest_listen_subtitle">इस डिवाइस पर सुन रहे हैं</string>
+    <string name="jam_code_label">सत्र कोड</string>
+    <string name="jam_copy_code">कोड कॉपी करें</string>
+    <string name="jam_share_link">लिंक शेयर करें</string>
+    <string name="jam_code_copied">Jam कोड कॉपी हुआ</string>
+    <string name="jam_participants_header">सुन रहे हैं (%1$d)</string>
+    <string name="jam_host_badge">होस्ट</string>
+    <string name="jam_allow_guest_control">मेहमानों को प्लेबैक नियंत्रण दें</string>
+    <string name="jam_allow_guest_control_subtitle">मेहमान रोक, स्किप और सीक कर सकते हैं। हर कोई कतार में जोड़ सकता है।</string>
+    <string name="jam_end">Jam समाप्त करें</string>
+    <string name="jam_leave">Jam छोड़ें</string>
+    <string name="jam_join_title">Jam में शामिल हों</string>
+    <string name="jam_join_hint">6-अंक का कोड दर्ज करें या mona://jam लिंक पेस्ट करें</string>
+    <string name="jam_join_code_placeholder">482917</string>
+    <string name="jam_mode_remote_title">केवल रिमोट नियंत्रण</string>
+    <string name="jam_mode_remote_subtitle">होस्ट डिवाइस नियंत्रित करें और साझा कतार में गाने जोड़ें</string>
+    <string name="jam_mode_listen_title">इस डिवाइस पर सुनें</string>
+    <string name="jam_mode_listen_subtitle">ऑटो ड्रिफ़्ट सुधार के साथ अपने फ़ोन पर सिंक ट्रैक स्ट्रीम करें</string>
+    <string name="jam_join_confirm">सत्र में शामिल हों</string>
+    <string name="jam_session_ended">Jam सत्र समाप्त हो गया</string>
+    <string name="jam_invalid_code">मान्य 6-अंक का Jam कोड दर्ज करें</string>
+    <string name="jam_not_found">Jam सत्र नहीं मिला या समाप्त हो चुका है</string>
+    <string name="jam_switch_mode_remote">रिमोट नियंत्रण पर स्विच करें</string>
+    <string name="jam_switch_mode_listen">इस डिवाइस पर सुनें पर स्विच करें</string>
+    <string name="jam_active_pill">Jam · %1$d सुन रहे हैं</string>
+    <string name="jam_title">Mona Jam</string>
+    <string name="jam_guest_mode_label">सुनने का मोड</string>
+    <string name="jam_mode_listen_short">यहाँ सुनें</string>
+    <string name="jam_mode_remote_short">केवल रिमोट</string>
+    <string name="jam_role_host">होस्ट</string>
+    <string name="jam_role_listening">डिवाइस पर सुन रहे हैं</string>
+    <string name="jam_role_remote">रिमोट नियंत्रण</string>
+    <string name="jam_end_session">Jam समाप्त करें</string>
+    <string name="jam_leave_session">Jam छोड़ें</string>
+    <string name="jam_join_subtitle">6-अंक का कोड या mona://jam लिंक दर्ज करें</string>
+    <string name="jam_code_input_label">Jam कोड या लिंक</string>
+    <string name="jam_join_button">सत्र में शामिल हों</string>
+    <string name="settings_last_crash_title">पिछली क्रैश रिपोर्ट</string>
+    <string name="settings_last_crash_subtitle">अप्रत्याशित बंद होने के बाद सहेजी गई</string>
+    <string name="settings_last_crash_copy">लॉग कॉपी करें</string>
+    <string name="settings_last_crash_clear">साफ़ करें</string>
+    <string name="settings_last_crash_copied">क्रैश लॉग कॉपी हुआ</string>
+
+    <!-- Mona 0.9.5 -->
+    <string name="player_about_folder">फ़ोल्डर</string>
+    <string name="settings_language">भाषा</string>
+    <string name="language_system_default">सिस्टम डिफ़ॉल्ट</string>
+    <string name="settings_crossfade_off">बंद</string>
+    <string name="settings_rescan_drive">Google Drive फिर से स्कैन करें</string>
+    <string name="settings_rescan_drive_subtitle">नए ट्रैक के लिए अपना Music फ़ोल्डर और शेयर शॉर्टकट स्कैन करें</string>
+    <string name="settings_rescan_drive_connect_subtitle">अपनी क्लाउड संगीत लाइब्रेरी सिंक करने के लिए Google Drive कनेक्ट करें</string>
+    <string name="settings_rescan_drive_syncing">Google Drive स्कैन हो रहा है…</string>
+    <string name="settings_mona_loader_guide">Mona Loader गाइड</string>
+    <string name="settings_mona_loader_guide_subtitle">Google Drive में ट्रैक, बोल और कवर डाउनलोड करें</string>
+
+    <string name="guide_next">आगे</string>
+    <string name="guide_open_github">GitHub पर खोलें</string>
+    <string name="guide_copy_prompt">प्रॉम्प्ट कॉपी करें</string>
+    <string name="guide_prompt_copied">प्रॉम्प्ट कॉपी हुआ</string>
+    <string name="guide_copied_generic">क्लिपबोर्ड पर कॉपी हुआ</string>
+    <string name="guide_open_link">लिंक खोलें</string>
+
+    <string name="guide_slide1_title">आपका संगीत Google Drive में रहता है</string>
+    <string name="guide_slide1_body">Mona सीधे आपके Google Drive / Music फ़ोल्डर से स्ट्रीम करता है — जिसमें ट्रैक, एम्बेडेड कवर आर्ट, सिंक .lrc बोल, कलाकार पोर्ट्रेट और प्लेलिस्ट शामिल हैं।</string>
+    <string name="guide_slide1_desktop_title">अनुशंसित: Google Drive for Desktop</string>
+    <string name="guide_slide1_desktop_body">Windows या macOS पर Google Drive for Desktop इंस्टॉल करें ताकि आपका क्लाउड Music फ़ोल्डर लोकल ड्राइव की तरह दिखे। वहाँ डाउनलोड की गई हर फ़ाइल अपने आप Mona में सिंक हो जाती है।</string>
+
+    <string name="guide_slide2_title">AI एजेंट के साथ सेटअप करें</string>
+    <string name="guide_slide2_body">mona-loader इंस्टॉल करने और ट्रैक, एल्बम या Spotify CSV प्लेलिस्ट को सीधे अपने Music फ़ोल्डर में डाउनलोड करने के लिए Antigravity, Claude Code, Codex या अन्य टर्मिनल/डेस्कटॉप AI क्लाइंट का उपयोग करें।</string>
+    <string name="guide_slide2_prompt_text">https://github.com/ookutoimasu/mona/tree/main/tools/mona-loader को क्लोन या जांचें, आवश्यकता होने पर Python डिपेंडेंसी और ffmpeg इंस्टॉल करें, MONA_MUSIC_DIR को मेरे Google Drive Music फ़ोल्डर पर सेट करें, और Mona में ट्रैक, एल्बम व बोल डाउनलोड करने में मेरी मदद करें।</string>
+
+    <string name="guide_slide3_title">मुफ़्त CLI AI एजेंट</string>
+    <string name="guide_slide3_step1">आवश्यकता हो तो Node.js इंस्टॉल करें, एक फ़ोल्डर (जैसे Downloads/mona_loader) बनाएँ और उसके अंदर टर्मिनल खोलें।</string>
+    <string name="guide_slide3_step2">नीचे दिए किसी मुफ़्त CLI एजेंट को चलाएँ, इसके फ़्री टियर में साइन इन करें और अनुमति दें।</string>
+    <string name="guide_slide3_step3">स्लाइड 2 से प्रॉम्प्ट पेस्ट करें — एजेंट अपने आप mona-loader सेटअप कर आपका संगीत डाउनलोड कर देगा।</string>
+
+    <string name="guide_slide4_title">डेस्कटॉप ऐप और Telegram बॉट</string>
+    <string name="guide_slide4_body">टर्मिनल इस्तेमाल नहीं करना चाहते? आप \'Nova Video Saver\' एक्सटेंशन से YouTube का ऑडियो ले सकते हैं या Telegram बॉट उपयोग कर सकते हैं।</string>
+    <string name="guide_slide4_nova_subtitle">डेस्कटॉप डाउनलोडर (GitHub पर v1.10 रिलीज़)</string>
+    <string name="guide_slide4_bot_youtube">YouTube Music डाउनलोडर</string>
+    <string name="guide_slide4_bot_yandex">Yandex Music डाउनलोडर</string>
+    <string name="guide_slide4_tip">डाउनलोड की गई ऑडियो फ़ाइलें अपने Google Drive / Music फ़ोल्डर में रखें, फिर Mona सेटिंग्स में “Google Drive फिर से स्कैन करें” टैप करें।</string>
+
+    <string name="share_add_to_mona_instructions">Mona में जोड़ें:\n1. Google Drive में लिंक खोलें\n2. ⋮ → व्यवस्थित करें → शॉर्टकट जोड़ें टैप करें\n3. अपना Music फ़ोल्डर चुनें\n4. Mona में: सेटिंग्स → %1$s</string>
+
+    <string name="toast_offline_enabled">ऑफ़लाइन मोड चालू हुआ</string>
+    <string name="toast_offline_disabled">ऑफ़लाइन मोड बंद हुआ</string>
+
+    <string name="drive_full_rescan">पूर्ण रीस्कैन</string>
+    <string name="drive_sync_up_to_date">लाइब्रेरी अप टू डेट है</string>
+    <string name="drive_sync_delta_added">+%1$d जोड़े गए</string>
+    <string name="drive_sync_delta_updated">%1$d अपडेट हुए</string>
+    <string name="drive_sync_delta_removed">-%1$d हटाए गए</string>
+    <string name="drive_sync_checking_changes">Google Drive में बदलाव जाँचे जा रहे हैं…</string>
+
+    <!-- Mona 0.9.7 -->
+    <string name="drive_sync_artist_portraits">कलाकार पोर्ट्रेट सिंक हो रहे हैं…</string>
+    <string name="settings_show_incomplete_albums">अधूरे एल्बम दिखाएँ</string>
+    <string name="settings_show_incomplete_albums_subtitle">आपकी लाइब्रेरी → एल्बम में आंशिक और सिंगल-ट्रैक एल्बम शामिल करें</string>
+    <string name="library_incomplete_albums_hidden_title">अधूरे एल्बम छिपे हुए हैं</string>
+    <string name="library_incomplete_albums_hidden_subtitle">आपकी लाइब्रेरी में अभी केवल आंशिक या सिंगल-ट्रैक एल्बम हैं। आप इन्हें सेटिंग्स में दिखा सकते हैं।</string>
+    <string name="library_open_settings_action">सेटिंग्स खोलें</string>
+    <string name="settings_restart_track_on_previous">पिछला दबाने पर ट्रैक फिर से शुरू करें</string>
+    <string name="settings_restart_track_on_previous_subtitle">3.5 सेकंड के बाद पिछला टैप करने पर पिछले ट्रैक के बजाय मौजूदा ट्रैक शुरू से चलता है</string>
+</resources>

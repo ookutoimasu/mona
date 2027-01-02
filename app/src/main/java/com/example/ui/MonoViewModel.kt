@@ -3,8 +3,11 @@ package com.example.ui
 import android.app.Application
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.R
+import com.example.i18n.AppLocaleManager
 import com.example.cast.CastDevice
 import com.example.cast.CastUiState
 import com.example.connect.MonaConnectConfig
@@ -28,6 +31,7 @@ import com.example.data.drive.GoogleDriveAuthManager
 import com.example.data.drive.GoogleDriveShareManager
 import com.example.data.drive.GoogleDriveSyncRepository
 import com.example.data.drive.OfflineDownloadManager
+import com.example.data.drive.ParsedShareLink
 import com.example.data.drive.PublishedShareResult
 import com.example.data.drive.SharedCollectionKind
 import com.example.data.drive.SharedCollectionManifest
@@ -67,6 +71,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
+import java.util.concurrent.atomic.AtomicLong
 
 enum class MainNavTab {
     HOME,
@@ -179,6 +185,8 @@ data class AlbumGroup(
     val latestAddedAt: Long,
     val latestPlayedAt: Long,
     val isPinned: Boolean = false,
+    val albumKey: String = AlbumGrouper.buildAlbumKey(name, artist),
+    val isComplete: Boolean = true,
 )
 
 data class RecentlyAddedCollectionItem(
@@ -204,7 +212,7 @@ fun buildRecentlyAddedCollections(
     val seenAlbumKeys = LinkedHashSet<String>()
     val albumItems = albums.mapNotNull { album ->
         if (!isValidAlbumName(album.name)) return@mapNotNull null
-        val key = album.name.trim().lowercase(java.util.Locale.ROOT)
+        val key = album.albumKey
         if (!seenAlbumKeys.add(key)) return@mapNotNull null
         RecentlyAddedCollectionItem(
             id = "recent_album_$key",
@@ -268,10 +276,16 @@ data class ShareProgressUiState(
     val total: Int = 0,
 )
 
+data class ToastEvent(
+    val id: Long,
+    val message: String,
+)
+
 data class SharedCollectionPreviewUiState(
     val isOpen: Boolean = false,
     val isLoading: Boolean = false,
     val manifestFileId: String = "",
+    val parsedLink: ParsedShareLink? = null,
     val manifest: SharedCollectionManifest? = null,
     val errorMessage: String? = null,
 )
@@ -416,39 +430,20 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
         allTracks,
         preferences,
     ) { tracks, prefs ->
-        tracks.groupBy { it.album.ifBlank { "Unknown Album" } }
-            .entries
-            .map { (albumName, items) ->
-                val sorted = items.sortedWith(
-                    compareBy<TrackEntity> { it.trackNumber ?: Int.MAX_VALUE }
-                        .thenBy { it.title.lowercase() },
-                )
-                val primaryArtist = sorted
-                    .map { it.albumArtist.ifBlank { it.artist } }
-                    .groupingBy { it }
-                    .eachCount()
-                    .maxByOrNull { it.value }
-                    ?.key ?: "Unknown Artist"
-                AlbumGroup(
-                    name = albumName,
-                    artist = primaryArtist,
-                    year = sorted.mapNotNull { it.year }.firstOrNull(),
-                    tracks = sorted,
-                    coverPath = sorted.firstOrNull { !it.coverPath.isNullOrBlank() }?.coverPath,
-                    totalDurationMs = sorted.sumOf { it.durationMs },
-                    latestAddedAt = sorted.maxOfOrNull { it.addedAt } ?: 0L,
-                    latestPlayedAt = sorted.maxOfOrNull { it.lastPlayedAt } ?: 0L,
-                    isPinned = albumName in prefs.pinnedAlbums,
-                )
-            }
-            .sortedBy { it.name.lowercase() }
+        AlbumGrouper.buildAlbumGroups(tracks, prefs.pinnedAlbums)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val recentlyAddedCollections: StateFlow<List<RecentlyAddedCollectionItem>> = combine(
         albumGroups,
         playlists,
-    ) { albums, pls ->
-        buildRecentlyAddedCollections(albums = albums, playlists = pls, limit = 16)
+        preferences,
+    ) { albums, pls, prefs ->
+        val visibleAlbums = if (prefs.showIncompleteAlbums) {
+            albums
+        } else {
+            albums.filter { it.isComplete || it.isPinned }
+        }
+        buildRecentlyAddedCollections(albums = visibleAlbums, playlists = pls, limit = 16)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val artistGroups: StateFlow<List<ArtistGroup>> = combine(
@@ -543,7 +538,7 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
                 if (size < 6) {
                     add(
                         QuickAccessItem(
-                            id = "quick_alb_${alb.name}",
+                            id = "quick_alb_${alb.albumKey}",
                             title = alb.name,
                             coverPaths = listOfNotNull(alb.coverPath),
                             isLikedSongs = false,
@@ -622,8 +617,12 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
     private val _importProgress = MutableStateFlow(ImportProgress())
     val importProgress: StateFlow<ImportProgress> = _importProgress.asStateFlow()
 
-    private val _toastMessage = MutableStateFlow<String?>(null)
-    val toastMessage: StateFlow<String?> = _toastMessage.asStateFlow()
+    private val toastSeq = AtomicLong(0L)
+    private val _toastEvent = MutableStateFlow<ToastEvent?>(null)
+    val toastEvent: StateFlow<ToastEvent?> = _toastEvent.asStateFlow()
+
+    private val _activeLanguageTag = MutableStateFlow(AppLocaleManager.getSavedTagSync(application))
+    val activeLanguageTag: StateFlow<String> = _activeLanguageTag.asStateFlow()
 
     private val _isDriveModalOpen = MutableStateFlow(false)
     val isDriveModalOpen: StateFlow<Boolean> = _isDriveModalOpen.asStateFlow()
@@ -649,11 +648,8 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
     private val _pendingSharePayload = MutableStateFlow<PublishedShareResult?>(null)
     val pendingSharePayload: StateFlow<PublishedShareResult?> = _pendingSharePayload.asStateFlow()
 
-    private val _isImportShareDialogOpen = MutableStateFlow(false)
-    val isImportShareDialogOpen: StateFlow<Boolean> = _isImportShareDialogOpen.asStateFlow()
-
-    private val _sharedPreview = MutableStateFlow(SharedCollectionPreviewUiState())
-    val sharedPreview: StateFlow<SharedCollectionPreviewUiState> = _sharedPreview.asStateFlow()
+    private val _pendingShareFileTrack = MutableStateFlow<TrackEntity?>(null)
+    val pendingShareFileTrack: StateFlow<TrackEntity?> = _pendingShareFileTrack.asStateFlow()
 
     val downloadProgressMap: StateFlow<Map<String, TrackDownloadProgress>> = offlineDownloadManager.downloads
 
@@ -682,10 +678,10 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             preferences
-                .map { it.smoothFadeEnabled to it.crossfadeSeconds }
+                .map { Triple(it.smoothFadeEnabled, it.crossfadeSeconds, it.restartTrackOnPrevious) }
                 .distinctUntilChanged()
-                .collect { (smoothFade, crossfadeSec) ->
-                    playbackController.applyTransitionSettings(smoothFade, crossfadeSec)
+                .collect { (smoothFade, crossfadeSec, restartOnPrev) ->
+                    playbackController.applyTransitionSettings(smoothFade, crossfadeSec, restartOnPrev)
                 }
         }
         viewModelScope.launch {
@@ -1068,9 +1064,9 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun togglePinAlbum(albumName: String) {
+    fun togglePinAlbum(albumKey: String, legacyAlbumName: String? = null) {
         viewModelScope.launch {
-            val nowPinned = prefsRepository.togglePinnedAlbum(albumName)
+            val nowPinned = prefsRepository.togglePinnedAlbum(albumKey, legacyAlbumName)
             showToast(if (nowPinned) "Pinned album" else "Unpinned album")
         }
     }
@@ -1095,6 +1091,10 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { prefsRepository.setMonochromeCovers(enabled) }
     }
 
+    fun setShowIncompleteAlbums(enabled: Boolean) {
+        viewModelScope.launch { prefsRepository.setShowIncompleteAlbums(enabled) }
+    }
+
     fun setVinylMode(enabled: Boolean) {
         viewModelScope.launch { prefsRepository.setVinylMode(enabled) }
     }
@@ -1108,16 +1108,42 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun localizedString(@StringRes resId: Int, vararg args: Any): String {
+        val ctx = AppLocaleManager.localizedContext(getApplication())
+        return if (args.isEmpty()) ctx.getString(resId) else ctx.getString(resId, *args)
+    }
+
+    private fun buildShareAddToMonaInstructions(): String {
+        val rescanLabel = localizedString(R.string.settings_rescan_drive)
+        return localizedString(R.string.share_add_to_mona_instructions, rescanLabel)
+    }
+
+    fun setAppLanguage(tag: String) {
+        val normalized = AppLocaleManager.saveTagSync(getApplication(), tag)
+        _activeLanguageTag.value = normalized
+        viewModelScope.launch {
+            prefsRepository.setAppLanguageTag(normalized)
+        }
+    }
+
     fun toggleOfflineOnly() {
         viewModelScope.launch {
             val next = !preferences.value.offlineOnly
             prefsRepository.setOfflineOnly(next)
-            showToast(if (next) "Offline mode enabled" else "Showing full library")
+            showToast(
+                localizedString(
+                    if (next) R.string.toast_offline_enabled else R.string.toast_offline_disabled,
+                ),
+            )
         }
     }
 
     fun setSmoothFadeEnabled(enabled: Boolean) {
         viewModelScope.launch { prefsRepository.setSmoothFadeEnabled(enabled) }
+    }
+
+    fun setRestartTrackOnPrevious(enabled: Boolean) {
+        viewModelScope.launch { prefsRepository.setRestartTrackOnPrevious(enabled) }
     }
 
     fun setCrossfadeSeconds(seconds: Int) {
@@ -1468,23 +1494,47 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun syncWithGoogleDrive() {
-        runDriveSync(pullOnlyFromDrive = false)
+        runDriveSync(pullOnlyFromDrive = false, forceFullRescan = false)
+    }
+
+    fun rescanGoogleDrive() {
+        if (!preferences.value.driveConnected) {
+            openDriveModal(true)
+            return
+        }
+        runDriveSync(pullOnlyFromDrive = false, forceFullRescan = false)
+    }
+
+    fun fullRescanGoogleDrive() {
+        if (!preferences.value.driveConnected) {
+            openDriveModal(true)
+            return
+        }
+        runDriveSync(pullOnlyFromDrive = false, forceFullRescan = true)
     }
 
     fun loadLibraryFromDrive() {
-        runDriveSync(pullOnlyFromDrive = true)
+        runDriveSync(pullOnlyFromDrive = true, forceFullRescan = false)
     }
 
-    private fun runDriveSync(pullOnlyFromDrive: Boolean) {
+    private fun runDriveSync(
+        pullOnlyFromDrive: Boolean,
+        forceFullRescan: Boolean = false,
+    ) {
         if (_driveSyncProgress.value.isSyncing) return
         viewModelScope.launch {
             _driveAuthError.value = null
             _driveSyncProgress.value = DriveSyncProgress(
                 isSyncing = true,
-                statusText = if (pullOnlyFromDrive) "Loading library from Drive…" else "Syncing with Google Drive…",
+                statusText = when {
+                    pullOnlyFromDrive -> "Loading library from Drive…"
+                    forceFullRescan -> "Scanning Google Drive…"
+                    else -> localizedString(R.string.drive_sync_checking_changes)
+                },
             )
             val summary = driveSyncRepository.syncLibrary(
                 pullOnlyFromDrive = pullOnlyFromDrive,
+                forceFullRescan = forceFullRescan,
                 onProgress = { progress -> _driveSyncProgress.value = progress },
             )
             _driveSyncProgress.value = DriveSyncProgress(isSyncing = false)
@@ -1492,6 +1542,29 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
             if (summary.errorMessage != null) {
                 _driveAuthError.value = summary.errorMessage
                 showToast(summary.errorMessage)
+            } else if (summary.isIncremental) {
+                val deltaParts = buildList {
+                    if (summary.addedCount > 0) {
+                        add(localizedString(R.string.drive_sync_delta_added, summary.addedCount))
+                    }
+                    if (summary.updatedCount > 0) {
+                        add(localizedString(R.string.drive_sync_delta_updated, summary.updatedCount))
+                    }
+                    if (summary.removedCount > 0) {
+                        add(localizedString(R.string.drive_sync_delta_removed, summary.removedCount))
+                    }
+                }
+                val baseMsg = if (deltaParts.isEmpty()) {
+                    localizedString(R.string.drive_sync_up_to_date)
+                } else {
+                    deltaParts.joinToString(" · ")
+                }
+                val playlistPart = if (summary.importedPlaylistsCount > 0) {
+                    " · ${summary.importedPlaylistsCount} playlists"
+                } else {
+                    ""
+                }
+                showToast(baseMsg + playlistPart)
             } else {
                 val label = if (pullOnlyFromDrive) "Loaded" else "Synced"
                 val baseMsg = "$label ${summary.indexedCount} ${if (summary.indexedCount == 1) "song" else "songs"} from Drive"
@@ -1535,8 +1608,13 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
 
     fun shareAlbum(albumName: String, artistName: String?) {
         _contextSheetTarget.value = null
-        val album = albumGroups.value.firstOrNull { it.name.equals(albumName, ignoreCase = true) }
-        val tracks = album?.tracks ?: allTracks.value.filter { it.album.equals(albumName, ignoreCase = true) }
+        val album = AlbumGrouper.findAlbum(albumGroups.value, albumName, artistName)
+        val tracks = album?.tracks ?: allTracks.value.filter { track ->
+            track.album.equals(albumName, ignoreCase = true) &&
+                (artistName.isNullOrBlank() ||
+                    track.albumArtist.equals(artistName, ignoreCase = true) ||
+                    track.artist.equals(artistName, ignoreCase = true))
+        }
         shareCollection(
             kind = SharedCollectionKind.ALBUM,
             name = album?.name ?: albumName,
@@ -1584,6 +1662,7 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
                     description = description,
                     tracks = tracks,
                     rootFolderId = rootId,
+                    instructionsBlock = buildShareAddToMonaInstructions(),
                     onProgress = { done, total ->
                         _shareProgress.value = ShareProgressUiState(
                             isVisible = true,
@@ -1614,166 +1693,63 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun consumePendingSharePayload() {
-        _pendingSharePayload.value = null
-    }
+    fun shareTrack(track: TrackEntity) {
+        val isCloud = track.sourceType == TrackEntity.SOURCE_GDRIVE &&
+            !track.driveFileId.isNullOrBlank() &&
+            GoogleDriveApiClient.isValidDriveFileId(track.driveFileId)
+        val hasCachedFile = !track.localCachePath.isNullOrBlank() && File(track.localCachePath).exists()
 
-    fun openImportShareDialog(open: Boolean) {
-        if (open) {
-            _activeSheet.value = PlayerSheet.NONE
-        }
-        _isImportShareDialogOpen.value = open
-    }
-
-    fun handleIncomingShareUri(uri: Uri?): Boolean {
-        if (uri == null) return false
-        val manifestId = GoogleDriveShareManager.parseShareManifestId(uri.toString()) ?: return false
-        openSharedManifest(manifestId)
-        return true
-    }
-
-    fun importSharedLink(rawInput: String) {
-        val manifestId = GoogleDriveShareManager.parseShareManifestId(rawInput)
-        if (manifestId == null) {
-            showToast("Enter a valid mona://share or GitHub share link")
+        if (!isCloud) {
+            _pendingShareFileTrack.value = track
             return
         }
-        _isImportShareDialogOpen.value = false
-        openSharedManifest(manifestId)
-    }
 
-    fun openSharedManifest(manifestFileId: String) {
-        val cleanId = manifestFileId.trim()
-        if (!GoogleDriveApiClient.isValidDriveFileId(cleanId)) {
-            showToast("Invalid Mona share link")
-            return
-        }
-        _isPlayerExpanded.value = false
-        _isSettingsOpen.value = false
-        _sharedPreview.value = SharedCollectionPreviewUiState(
-            isOpen = true,
-            isLoading = true,
-            manifestFileId = cleanId,
-            manifest = null,
-            errorMessage = null,
-        )
-        viewModelScope.launch {
-            runCatching {
-                driveShareManager.fetchSharedManifest(
-                    manifestFileId = cleanId,
-                    preferAuthenticatedDrive = preferences.value.driveConnected,
-                )
-            }.onSuccess { manifest ->
-                _sharedPreview.value = SharedCollectionPreviewUiState(
-                    isOpen = true,
-                    isLoading = false,
-                    manifestFileId = cleanId,
-                    manifest = manifest,
-                    errorMessage = null,
-                )
-            }.onFailure { err ->
-                _sharedPreview.value = SharedCollectionPreviewUiState(
-                    isOpen = true,
-                    isLoading = false,
-                    manifestFileId = cleanId,
-                    manifest = null,
-                    errorMessage = err.message ?: "Failed to load shared collection",
-                )
+        if (!preferences.value.driveConnected) {
+            if (hasCachedFile) {
+                _pendingShareFileTrack.value = track
+            } else {
+                showToast("Connect Google Drive or download this track to share")
             }
-        }
-    }
-
-    fun dismissSharedPreview() {
-        _sharedPreview.value = SharedCollectionPreviewUiState()
-    }
-
-    fun listenToSharedCollection(startIndex: Int = 0) {
-        val manifest = _sharedPreview.value.manifest ?: return
-        val tracks = driveShareManager.buildEphemeralStreamTracks(
-            manifest = manifest,
-            useAuthenticatedDriveStream = preferences.value.driveConnected,
-        )
-        if (tracks.isEmpty()) return
-        val ctxType = if (manifest.kind == SharedCollectionKind.ALBUM) {
-            PlaybackContextType.ALBUM
-        } else {
-            PlaybackContextType.PLAYLIST
-        }
-        playbackController.playTracks(
-            tracks = tracks,
-            startIndex = startIndex.coerceIn(0, tracks.lastIndex),
-            shuffle = false,
-            contextType = ctxType,
-            contextName = manifest.name,
-        )
-        showToast("Streaming \"${manifest.name}\"")
-    }
-
-    fun saveSharedCollectionToDrive() {
-        val manifest = _sharedPreview.value.manifest ?: return
-        if (_shareProgress.value.isVisible) return
-        val prefs = preferences.value
-        if (!prefs.driveConnected) {
-            showToast("Connect Google Drive first to save to your Drive")
-            openDriveModal(true)
             return
         }
 
+        if (_shareProgress.value.isVisible) return
         viewModelScope.launch {
             _shareProgress.value = ShareProgressUiState(
                 isVisible = true,
-                title = "Saving to Google Drive…",
+                title = "Preparing share link…",
                 processed = 0,
-                total = manifest.items.size,
+                total = 0,
             )
             runCatching {
-                var rootId = preferences.value.driveRootFolderId
-                if (rootId.isBlank()) {
-                    val resolved = driveApiClient.resolveDefaultMusicFolder()
-                    rootId = resolved.id
-                    prefsRepository.setDriveRootFolder(resolved.id, resolved.name)
-                }
-                driveShareManager.saveSharedCollectionToDrive(
-                    manifest = manifest,
-                    rootFolderId = rootId,
-                    onProgress = { done, total ->
-                        _shareProgress.value = ShareProgressUiState(
-                            isVisible = true,
-                            title = "Saving to Google Drive…",
-                            processed = done,
-                            total = total,
-                        )
-                    },
+                driveShareManager.publishSingleTrackShare(
+                    track = track,
+                    instructionsBlock = buildShareAddToMonaInstructions(),
                 )
-            }.onSuccess { res ->
+            }.onSuccess { result ->
                 _shareProgress.value = ShareProgressUiState()
-                _sharedPreview.value = SharedCollectionPreviewUiState()
-                refreshStorageStats()
-                val summaryMsg = buildString {
-                    append("Saved \"${res.collectionName}\"")
-                    val parts = mutableListOf<String>()
-                    if (res.copiedCount > 0) parts.add("${res.copiedCount} copied")
-                    if (res.reusedCount > 0) parts.add("${res.reusedCount} reused")
-                    if (res.failedCount > 0) parts.add("${res.failedCount} failed")
-                    if (parts.isNotEmpty()) append(" (${parts.joinToString(", ")})")
-                }
-                showToast(summaryMsg)
-                if (res.createdPlaylistId != null) {
-                    openDetail(DetailTarget.PlaylistDetail(res.createdPlaylistId))
-                } else if (res.kind == SharedCollectionKind.ALBUM) {
-                    openDetail(DetailTarget.AlbumDetail(res.collectionName))
-                }
+                _pendingSharePayload.value = result
             }.onFailure { err ->
                 _shareProgress.value = ShareProgressUiState()
                 if (err is DriveScopeUpgradeException) {
                     _driveAuthError.value = err.message
                     openDriveModal(true)
-                    showToast(err.message ?: "Sign out and sign in to Google Drive again to save shared tracks")
+                    showToast(err.message ?: "Sign out and sign in to Google Drive again to enable sharing")
+                } else if (hasCachedFile) {
+                    _pendingShareFileTrack.value = track
                 } else {
-                    showToast(err.message ?: "Failed to save to Google Drive")
+                    showToast(err.message ?: "Could not share track. Check your connection.")
                 }
             }
         }
+    }
+
+    fun consumePendingSharePayload() {
+        _pendingSharePayload.value = null
+    }
+
+    fun consumePendingShareFileTrack() {
+        _pendingShareFileTrack.value = null
     }
 
     private fun isInternalAppFolderTrack(track: TrackEntity): Boolean {
@@ -2105,12 +2081,12 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
         playbackController.skipNext()
     }
 
-    fun skipPreviousAction() {
+    fun skipPreviousAction(forcePrevious: Boolean = false) {
         if (jamState.value.role == MonaJamRole.GUEST) {
             monaJamManager.sendGuestCommand(MonaJamCommandType.PREV)
             return
         }
-        playbackController.skipPrevious()
+        playbackController.skipPrevious(forcePrevious = forcePrevious)
     }
 
     fun seekToMsAction(positionMs: Long) {
@@ -2227,11 +2203,17 @@ class MonoViewModel(application: Application) : AndroidViewModel(application) {
     fun handleHardwareVolumeKey(direction: Int): Boolean = playbackController.handleHardwareVolumeKey(direction)
 
     fun showToast(message: String) {
-        _toastMessage.value = message
+        _toastEvent.value = ToastEvent(
+            id = toastSeq.incrementAndGet(),
+            message = message,
+        )
     }
 
-    fun dismissToast() {
-        _toastMessage.value = null
+    fun dismissToast(id: Long? = null) {
+        val current = _toastEvent.value ?: return
+        if (id == null || current.id == id) {
+            _toastEvent.value = null
+        }
     }
 
     override fun onCleared() {

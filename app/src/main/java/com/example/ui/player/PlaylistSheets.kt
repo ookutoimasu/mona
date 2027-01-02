@@ -347,7 +347,6 @@ fun LibraryCreateSheet(
     onCreatePlaylist: () -> Unit,
     onImportFiles: () -> Unit,
     onImportFolder: () -> Unit,
-    onImportSharedLink: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     GlassBottomSheetScaffold(
@@ -389,16 +388,6 @@ fun LibraryCreateSheet(
                 onClick = {
                     onDismiss()
                     onImportFolder()
-                },
-            )
-            CreateActionRow(
-                icon = Icons.Rounded.Link,
-                title = stringResource(R.string.library_import_shared_title),
-                subtitle = stringResource(R.string.library_import_shared_subtitle),
-                testTag = "create_sheet_import_shared",
-                onClick = {
-                    onDismiss()
-                    onImportSharedLink()
                 },
             )
         }

@@ -6,12 +6,19 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,14 +39,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.db.TrackEntity
+import com.example.i18n.AppLocaleManager
 import com.example.playback.PlaybackContextType
 import com.example.ui.components.FloatingBottomDock
 import com.example.ui.components.FloatingHomeHeader
 import com.example.ui.components.ImportProgressCard
+import com.example.ui.components.shareLocalTrackFileIntent
 import com.example.ui.designsystem.GlassLevel
 import com.example.ui.designsystem.LiquidGlassSurface
 import com.example.ui.designsystem.LocalHazeState
@@ -70,23 +82,27 @@ import com.example.ui.screens.FloatingLibraryHeader
 import com.example.ui.screens.FloatingSearchTopBar
 import com.example.ui.screens.GoogleDriveModal
 import com.example.ui.screens.HomeScreen
-import com.example.ui.screens.ImportSharedLinkDialog
+import com.example.ui.screens.LanguagePickerBottomSheet
 import com.example.ui.screens.LibraryScreen
+import com.example.ui.screens.MonaLoaderGuideOverlay
 import com.example.ui.screens.SearchScreen
 import com.example.ui.screens.SelectArtistBottomSheet
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.ShareOperationProgressDialog
-import com.example.ui.screens.SharedCollectionPreviewOverlay
 import com.example.ui.theme.LocalMonoGlass
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import java.util.Locale
 
 @Composable
 fun MonoAppScreen(
     viewModel: MonoViewModel,
 ) {
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
+    val activeLanguageTag by viewModel.activeLanguageTag.collectAsStateWithLifecycle()
     val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
     val castState by viewModel.castState.collectAsStateWithLifecycle()
     val connectState by viewModel.connectState.collectAsStateWithLifecycle()
@@ -120,7 +136,7 @@ fun MonoAppScreen(
     val excludePlaylistIdForBulk by viewModel.excludePlaylistIdForBulk.collectAsStateWithLifecycle()
     val storageStats by viewModel.storageStats.collectAsStateWithLifecycle()
     val importProgress by viewModel.importProgress.collectAsStateWithLifecycle()
-    val toastMessage by viewModel.toastMessage.collectAsStateWithLifecycle()
+    val toastEvent by viewModel.toastEvent.collectAsStateWithLifecycle()
     val currentLyrics by viewModel.currentTrackLyrics.collectAsStateWithLifecycle()
     val currentLyricsStatus by viewModel.currentTrackLyricsStatus.collectAsStateWithLifecycle()
     val isDriveModalOpen by viewModel.isDriveModalOpen.collectAsStateWithLifecycle()
@@ -132,8 +148,17 @@ fun MonoAppScreen(
     val artistPickerCandidates by viewModel.artistPickerCandidates.collectAsStateWithLifecycle()
     val shareProgress by viewModel.shareProgress.collectAsStateWithLifecycle()
     val pendingSharePayload by viewModel.pendingSharePayload.collectAsStateWithLifecycle()
-    val isImportShareDialogOpen by viewModel.isImportShareDialogOpen.collectAsStateWithLifecycle()
-    val sharedPreview by viewModel.sharedPreview.collectAsStateWithLifecycle()
+    val pendingShareFileTrack by viewModel.pendingShareFileTrack.collectAsStateWithLifecycle()
+
+    var showMonaLoaderGuide by remember { mutableStateOf(false) }
+    var showLanguagePicker by remember { mutableStateOf(false) }
+
+    val activeLanguageLabel = AppLocaleManager.nativeNameForTag(activeLanguageTag)
+        ?: stringResource(R.string.language_system_default)
+
+    val artistPhotoPaths = remember(artistGroups) {
+        artistGroups.associate { it.name.lowercase(Locale.ROOT) to it.coverPath }
+    }
 
     val context = LocalContext.current
     val mainHazeState = rememberHazeState()
@@ -188,11 +213,16 @@ fun MonoAppScreen(
             viewModel.playFromList(tracks, index, shuffle, contextType, contextName)
         }
 
-    LaunchedEffect(toastMessage) {
-        if (toastMessage != null) {
-            delay(2600L)
-            viewModel.dismissToast()
-        }
+    var lastDisplayedToast by remember { mutableStateOf<String?>(null) }
+    val activeToastMessage = toastEvent?.message
+    if (activeToastMessage != null) {
+        lastDisplayedToast = activeToastMessage
+    }
+    val displayToast = activeToastMessage ?: lastDisplayedToast
+    LaunchedEffect(toastEvent?.id) {
+        val ev = toastEvent ?: return@LaunchedEffect
+        delay(2600L)
+        viewModel.dismissToast(ev.id)
     }
 
     LaunchedEffect(pendingSharePayload) {
@@ -206,13 +236,24 @@ fun MonoAppScreen(
         viewModel.consumePendingSharePayload()
     }
 
+    LaunchedEffect(pendingShareFileTrack) {
+        val track = pendingShareFileTrack ?: return@LaunchedEffect
+        val shared = withContext(Dispatchers.IO) {
+            shareLocalTrackFileIntent(context, track)
+        }
+        if (!shared) {
+            viewModel.showToast("Audio file is not available to share")
+        }
+        viewModel.consumePendingShareFileTrack()
+    }
+
     // Top-level tab BackHandler when no overlay/sheet/detail/settings is open
     BackHandler(
         enabled = !isPlayerExpanded &&
             !isFullscreenLyricsOpen &&
             !isDriveModalOpen &&
-            !sharedPreview.isOpen &&
-            !isImportShareDialogOpen &&
+            !showMonaLoaderGuide &&
+            !showLanguagePicker &&
             artistPickerCandidates.isEmpty() &&
             contextSheetTarget == null &&
             playlistEditorScreen == PlaylistEditorScreenState.None &&
@@ -226,7 +267,7 @@ fun MonoAppScreen(
     }
 
     val bottomScrollPadding = if (playbackState.currentTrack != null) 168.dp else 96.dp
-    val showTabTopHeader = !isSettingsOpen && detailTarget == null && !sharedPreview.isOpen
+    val showTabTopHeader = !isSettingsOpen && detailTarget == null
 
     CompositionLocalProvider(LocalHazeState provides mainHazeState) {
         Box(
@@ -252,21 +293,24 @@ fun MonoAppScreen(
                             storageStats = storageStats,
                             connectState = connectState,
                             updateState = updateState,
+                            driveSyncProgress = driveSyncProgress,
+                            activeLanguageLabel = activeLanguageLabel,
                             bottomPadding = bottomScrollPadding,
                             onBack = { viewModel.openSettings(false) },
                             onSetOledDark = viewModel::setOledTheme,
                             onSetMonochromeCovers = viewModel::setMonochromeCovers,
+                            onSetShowIncompleteAlbums = viewModel::setShowIncompleteAlbums,
+                            onOpenLanguagePicker = { showLanguagePicker = true },
                             onImportFiles = launchFilePicker,
                             onImportFolder = launchFolderPicker,
-                            onRescanLibrary = viewModel::rescanLocalLibrary,
+                            onRescanGoogleDrive = viewModel::rescanGoogleDrive,
+                            onOpenMonaLoaderGuide = { showMonaLoaderGuide = true },
                             onOpenGoogleDrive = { viewModel.openDriveModal(true) },
                             onSetSmoothFade = viewModel::setSmoothFadeEnabled,
+                            onSetRestartTrackOnPrevious = viewModel::setRestartTrackOnPrevious,
                             onSetCrossfadeSeconds = viewModel::setCrossfadeSeconds,
                             onToggleOfflineOnly = viewModel::toggleOfflineOnly,
                             onOpenSleepTimer = { viewModel.openSheet(PlayerSheet.SLEEP_TIMER) },
-                            onSetAutoFetchLyrics = viewModel::setAutoFetchLyrics,
-                            onSetSyncLyricsToDrive = viewModel::setSyncLyricsToDrive,
-                            onClearLyricsCache = viewModel::clearLyricsCache,
                             onSaveConnectDeviceName = viewModel::setMonaConnectDeviceName,
                             onSetConnectEnabled = viewModel::setMonaConnectEnabled,
                             onSaveConnectFirebaseUrl = viewModel::setMonaConnectFirebaseUrl,
@@ -411,12 +455,14 @@ fun MonoAppScreen(
                             currentTrackId = playbackState.currentTrack?.id,
                             isPlaying = playbackState.isPlaying,
                             monochromeCovers = preferences.monochromeCovers,
+                            showIncompleteAlbums = preferences.showIncompleteAlbums,
                             offlineMode = preferences.offlineOnly,
                             downloadProgressMap = downloadProgressMap,
                             bottomPadding = bottomScrollPadding,
                             onSelectFilter = viewModel::selectLibraryFilter,
                             onSelectSort = viewModel::setLibrarySort,
                             onToggleGridView = viewModel::toggleLibraryGridView,
+                            onOpenSettings = { viewModel.openSettings(true) },
                             onOpenDetail = viewModel::openDetail,
                             onLongPressEntity = viewModel::openContextSheet,
                             onImportFiles = launchFilePicker,
@@ -481,48 +527,18 @@ fun MonoAppScreen(
                 }
             }
 
-            // LAYER 1B: Shared Playlist / Shared Album Preview Screen
-            AnimatedVisibility(
-                visible = sharedPreview.isOpen,
-                enter = slideInVertically(initialOffsetY = { it / 6 }, animationSpec = tween(220)) + fadeIn(tween(180)),
-                exit = slideOutVertically(targetOffsetY = { it / 6 }, animationSpec = tween(180)) + fadeOut(tween(140)),
-            ) {
-                SharedCollectionPreviewOverlay(
-                    state = sharedPreview,
-                    currentTrackId = playbackState.currentTrack?.id,
-                    isPlaying = playbackState.isPlaying,
-                    onBack = viewModel::dismissSharedPreview,
-                    onRetry = {
-                        if (sharedPreview.manifestFileId.isNotBlank()) {
-                            viewModel.openSharedManifest(sharedPreview.manifestFileId)
-                        }
-                    },
-                    onListenNow = { startIdx ->
-                        if (!askedNotificationOnce && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            askedNotificationOnce = true
-                            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                        viewModel.listenToSharedCollection(startIdx)
-                    },
-                    onSaveToDrive = viewModel::saveSharedCollectionToDrive,
-                )
-            }
-
             // LAYER 2 [hazeBlur]: One-handed Bottom Thumb Zone (Mini-Player + 58.dp Nav Capsule)
             FloatingBottomDock(
                 selectedTab = selectedTab,
                 playbackState = playbackState,
                 isCurrentTrackSaved = playbackState.currentTrack?.id in savedTrackIds,
                 monochromeCovers = preferences.monochromeCovers,
-                onSelectTab = { tab ->
-                    if (sharedPreview.isOpen) viewModel.dismissSharedPreview()
-                    viewModel.selectTab(tab)
-                },
+                onSelectTab = viewModel::selectTab,
                 onOpenPlayer = { viewModel.expandPlayer(true) },
                 onOpenDevices = { viewModel.openSheet(PlayerSheet.DEVICES) },
                 onTogglePlayPause = viewModel::togglePlayPauseAction,
                 onSkipNext = viewModel::skipNextAction,
-                onSkipPrevious = viewModel::skipPreviousAction,
+                onSkipPrevious = { viewModel.skipPreviousAction(forcePrevious = true) },
                 onToggleFavorite = { viewModel.openSheet(PlayerSheet.ADD_TO_PLAYLIST, it) },
                 modifier = Modifier
                     .widthIn(max = 600.dp)
@@ -543,6 +559,8 @@ fun MonoAppScreen(
                     monochromeCovers = preferences.monochromeCovers,
                     vinylMode = preferences.vinylMode,
                     jamListenerCount = jamState.listenerCount,
+                    artistPhotoPaths = artistPhotoPaths,
+                    onRequestArtistPhoto = viewModel::requestArtistPhoto,
                     onOpenJam = { viewModel.openSheet(PlayerSheet.JAM_SESSION) },
                     onCollapse = { viewModel.expandPlayer(false) },
                     onTogglePlayPause = viewModel::togglePlayPauseAction,
@@ -559,6 +577,7 @@ fun MonoAppScreen(
                     onGoToAlbum = viewModel::goToAlbum,
                     onGoToArtist = viewModel::goToArtist,
                     onOpenArtistByName = viewModel::openArtistByName,
+                    onShareTrack = viewModel::shareTrack,
                     onOpenDevices = { viewModel.openSheet(PlayerSheet.DEVICES) },
                     onOpenFullscreenLyrics = { viewModel.openFullscreenLyrics(true) },
                     onRetryLyrics = viewModel::retryCurrentTrackLyrics,
@@ -582,6 +601,7 @@ fun MonoAppScreen(
                     onSeekToMs = viewModel.playbackController::seekToMs,
                     onRetryLyrics = viewModel::retryCurrentTrackLyrics,
                     onImportLrc = launchLrcPicker,
+                    onShareTrack = viewModel::shareTrack,
                     onClose = { viewModel.openFullscreenLyrics(false) },
                 )
             }
@@ -747,7 +767,6 @@ fun MonoAppScreen(
                     onCreatePlaylist = { viewModel.showCreatePlaylistDialog() },
                     onImportFiles = launchFilePicker,
                     onImportFolder = launchFolderPicker,
-                    onImportSharedLink = { viewModel.openImportShareDialog(true) },
                     onDismiss = viewModel::closeSheet,
                 )
 
@@ -823,7 +842,7 @@ fun MonoAppScreen(
                     )
                 }
                 is ContextSheetTarget.Album -> {
-                    val liveAlbum = albumGroups.firstOrNull { it.name.equals(ctx.albumName, ignoreCase = true) }
+                    val liveAlbum = AlbumGrouper.findAlbum(albumGroups, ctx.albumName, ctx.artistName)
                     if (liveAlbum != null) {
                         AlbumContextBottomSheet(
                             album = liveAlbum,
@@ -834,7 +853,7 @@ fun MonoAppScreen(
                             onRemoveDownloads = { viewModel.removeTracksDownloads(liveAlbum.tracks) },
                             onAddToPlaylist = { viewModel.openAddCollectionToPlaylist(liveAlbum.tracks) },
                             onAddToQueue = { viewModel.addTracksToQueue(liveAlbum.tracks) },
-                            onTogglePin = { viewModel.togglePinAlbum(liveAlbum.name) },
+                            onTogglePin = { viewModel.togglePinAlbum(liveAlbum.albumKey, liveAlbum.name) },
                             onShareAlbum = { viewModel.shareAlbum(liveAlbum.name, liveAlbum.artist) },
                             onDismiss = viewModel::closeContextSheet,
                         )
@@ -875,6 +894,7 @@ fun MonoAppScreen(
                         onToggleMonochromeCovers = viewModel::setMonochromeCovers,
                         onOpenSleepTimer = { viewModel.openSheet(PlayerSheet.SLEEP_TIMER) },
                         onOpenTrackInfo = { viewModel.openSheet(PlayerSheet.TRACK_INFO, liveTrack) },
+                        onShareTrack = { viewModel.shareTrack(liveTrack) },
                         onDismiss = viewModel::closeContextSheet,
                     )
                 }
@@ -893,6 +913,7 @@ fun MonoAppScreen(
                         onGoToAlbum = { viewModel.goToAlbum(liveTrack) },
                         onGoToArtist = { viewModel.goToArtist(liveTrack) },
                         onOpenTrackInfo = { viewModel.openSheet(PlayerSheet.TRACK_INFO, liveTrack) },
+                        onShareTrack = { viewModel.shareTrack(liveTrack) },
                         onRemoveFromPlaylist = ctx.playlistId?.let { plId ->
                             { viewModel.removeTrackFromPlaylist(plId, liveTrack.id) }
                         },
@@ -951,11 +972,12 @@ fun MonoAppScreen(
                     onSelectRootFolder = viewModel::selectDriveRootFolder,
                     onSyncWithDrive = viewModel::syncWithGoogleDrive,
                     onLoadLibraryFromDrive = viewModel::loadLibraryFromDrive,
+                    onFullRescanDrive = viewModel::fullRescanGoogleDrive,
                     onCopiedFeedback = viewModel::showToast,
                 )
             }
 
-            // LAYER 5C: Select Artist Picker Sheet, Import Shared Link Dialog & Share Progress Modal
+            // LAYER 5C: Select Artist Picker Sheet, Language Picker Sheet, Mona Loader Guide & Share Progress Modal
             if (artistPickerCandidates.isNotEmpty()) {
                 SelectArtistBottomSheet(
                     artists = artistPickerCandidates,
@@ -964,10 +986,25 @@ fun MonoAppScreen(
                 )
             }
 
-            if (isImportShareDialogOpen) {
-                ImportSharedLinkDialog(
-                    onDismiss = { viewModel.openImportShareDialog(false) },
-                    onImport = viewModel::importSharedLink,
+            if (showLanguagePicker) {
+                LanguagePickerBottomSheet(
+                    selectedTag = activeLanguageTag,
+                    onSelectLanguage = { tag ->
+                        showLanguagePicker = false
+                        viewModel.setAppLanguage(tag)
+                    },
+                    onDismiss = { showLanguagePicker = false },
+                )
+            }
+
+            AnimatedVisibility(
+                visible = showMonaLoaderGuide,
+                enter = slideInVertically(initialOffsetY = { it / 6 }, animationSpec = tween(240)) + fadeIn(tween(180)),
+                exit = slideOutVertically(targetOffsetY = { it / 6 }, animationSpec = tween(200)) + fadeOut(tween(150)),
+            ) {
+                MonaLoaderGuideOverlay(
+                    onDismiss = { showMonaLoaderGuide = false },
+                    onCopiedFeedback = viewModel::showToast,
                 )
             }
 
@@ -975,17 +1012,22 @@ fun MonoAppScreen(
                 ShareOperationProgressDialog(state = shareProgress)
             }
 
-            // LAYER 6: Floating optical glass Toast capsule
+            // LAYER 6: Fluid floating optical glass Toast HUD
+            val toastEasing = remember { CubicBezierEasing(0.22f, 1f, 0.36f, 1f) }
             AnimatedVisibility(
-                visible = toastMessage != null,
-                enter = fadeIn(tween(180)) + slideInVertically(initialOffsetY = { -it }),
-                exit = fadeOut(tween(180)) + slideOutVertically(targetOffsetY = { -it }),
+                visible = activeToastMessage != null,
+                enter = fadeIn(tween(280, easing = toastEasing)) +
+                    slideInVertically(tween(300, easing = toastEasing)) { -it / 2 } +
+                    scaleIn(tween(280, easing = toastEasing), initialScale = 0.94f),
+                exit = fadeOut(tween(260, easing = toastEasing)) +
+                    slideOutVertically(tween(280, easing = toastEasing)) { -it / 3 } +
+                    scaleOut(tween(260, easing = toastEasing), targetScale = 0.94f),
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
                     .padding(top = 74.dp, start = 20.dp, end = 20.dp),
             ) {
-                toastMessage?.let { msg ->
+                displayToast?.let { msg ->
                     val glass = LocalMonoGlass.current
                     LiquidGlassSurface(
                         shape = CircleShape,
@@ -993,12 +1035,35 @@ fun MonoAppScreen(
                         level = GlassLevel.Menu,
                         useBackdropBlur = true,
                     ) {
-                        Text(
-                            text = msg,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = glass.textPrimary,
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
-                        )
+                        AnimatedContent(
+                            targetState = msg,
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.align(Alignment.Center),
+                            transitionSpec = {
+                                (fadeIn(tween(150, easing = toastEasing))
+                                    .togetherWith(fadeOut(tween(110, easing = toastEasing))))
+                                    .using(
+                                        SizeTransform(clip = true) { _, _ ->
+                                            spring(
+                                                dampingRatio = 0.9f,
+                                                stiffness = 420f,
+                                            )
+                                        },
+                                    )
+                            },
+                            label = "toastTextTransition",
+                        ) { text ->
+                            Text(
+                                text = text,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = glass.textPrimary,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                            )
+                        }
                     }
                 }
             }

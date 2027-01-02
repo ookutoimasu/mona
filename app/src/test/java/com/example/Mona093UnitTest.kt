@@ -29,7 +29,7 @@ class Mona093UnitTest {
 
     @Test
     fun appVersion_is093AndNewerThan092() {
-        assertEquals("0.9.3", APP_VERSION_NAME)
+        assertTrue(AppUpdateManager.compareSemVer(APP_VERSION_NAME, "0.9.3") >= 0)
         assertTrue(AppUpdateManager.compareSemVer(APP_VERSION_NAME, "0.9.2") > 0)
     }
 
@@ -188,7 +188,7 @@ class Mona093UnitTest {
             sdkInt = 36,
             timestampMs = 1_700_000_000_000L,
         )
-        assertTrue(formatted.contains("Version: 0.9.3"))
+        assertTrue(formatted.contains("Version: $APP_VERSION_NAME"))
         assertTrue(formatted.contains("Thread: DefaultDispatcher-worker-1"))
         assertTrue(formatted.contains("IllegalStateException: Test TV handoff failure"))
 

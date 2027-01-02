@@ -192,7 +192,7 @@ interface LyricsDao {
         PlaylistTrackCrossRef::class,
         LyricsEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = false,
 )
 abstract class MonoDatabase : RoomDatabase() {
@@ -252,6 +252,12 @@ abstract class MonoDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tracks ADD COLUMN trackTotal INTEGER")
+            }
+        }
+
         @Volatile
         private var instance: MonoDatabase? = null
 
@@ -269,6 +275,7 @@ abstract class MonoDatabase : RoomDatabase() {
                         MIGRATION_4_5,
                         MIGRATION_5_6,
                         MIGRATION_6_7,
+                        MIGRATION_7_8,
                     )
                     .build()
                     .also { instance = it }

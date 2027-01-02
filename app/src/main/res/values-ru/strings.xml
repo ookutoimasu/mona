@@ -1,0 +1,470 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mona</string>
+    <string name="notification_channel_name">Воспроизведение Mona</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_search">Поиск</string>
+    <string name="nav_library">Медиатека</string>
+
+    <!-- Filters & Tabs -->
+    <string name="filter_all">Все</string>
+    <string name="filter_songs">Треки</string>
+    <string name="filter_artists">Исполнители</string>
+    <string name="filter_albums">Альбомы</string>
+    <string name="filter_playlists">Плейлисты</string>
+    <string name="filter_folders">Папки</string>
+    <string name="filter_downloaded">Скачано</string>
+    <string name="library_liked_songs">Любимые треки</string>
+    <string name="library_sort">Сортировка</string>
+    <string name="library_empty_section">Здесь пока пусто</string>
+    <string name="library_create_sheet_title">Создать</string>
+    <string name="library_create_playlist_title">Плейлист</string>
+    <string name="library_create_playlist_subtitle">Создайте плейлист из ваших треков</string>
+    <string name="library_import_files_title">Импорт файлов</string>
+    <string name="library_import_files_subtitle">Добавить MP3, FLAC или M4A с устройства</string>
+    <string name="library_import_folder_title">Импорт папки</string>
+    <string name="library_import_folder_subtitle">Просканировать папку с музыкой на телефоне</string>
+
+    <!-- Actions & Controls -->
+    <string name="action_import_files">Импорт аудиофайлов</string>
+    <string name="action_import_folder">Импорт папки</string>
+    <string name="action_create_playlist">Создать плейлист</string>
+    <string name="action_play_pause">Воспроизвести или пауза</string>
+    <string name="action_shuffle">Перемешать</string>
+    <string name="action_next_track">Следующий трек</string>
+    <string name="action_prev_track">Предыдущий трек</string>
+    <string name="action_like">Нравится</string>
+    <string name="action_repeat">Повтор</string>
+    <string name="action_queue">Очередь</string>
+    <string name="action_lyrics">Текст</string>
+    <string name="action_devices">Устройства</string>
+    <string name="action_back">Назад</string>
+    <string name="action_clear">Очистить</string>
+    <string name="action_edit">Изменить</string>
+    <string name="action_done">Готово</string>
+    <string name="action_reorder">Порядок</string>
+    <string name="action_remove_count">Удалить (%1$d)</string>
+    <string name="action_select_all">Выбрать все</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_create">Создать</string>
+    <string name="action_reset">Сбросить</string>
+    <string name="action_timer">Таймер</string>
+    <string name="action_more_options">Ещё</string>
+    <string name="action_collapse_player">Свернуть плеер</string>
+    <string name="action_theme_toggle">Сменить тему</string>
+    <string name="action_offline_toggle">Офлайн-режим</string>
+    <string name="action_monochrome_covers">Монохромные обложки</string>
+
+    <!-- Menus -->
+    <string name="menu_play_next">Включить следующим</string>
+    <string name="menu_add_to_queue">Добавить в очередь</string>
+    <string name="menu_add_to_playlist">Добавить в плейлист</string>
+    <string name="menu_go_to_album">Перейти к альбому</string>
+    <string name="menu_go_to_artist">Перейти к исполнителю</string>
+    <string name="menu_track_info">О треке</string>
+    <string name="menu_sleep_timer">Таймер сна</string>
+    <string name="menu_remove_from_playlist">Убрать из плейлиста</string>
+    <string name="menu_remove_from_library">Удалить из медиатеки</string>
+    <string name="menu_rename_playlist">Переименовать плейлист</string>
+    <string name="menu_delete_playlist">Удалить плейлист</string>
+
+    <!-- Home, Search & Detail -->
+    <string name="home_recently_played">Недавно прослушано</string>
+    <string name="home_recently_added">Недавно добавлено</string>
+    <string name="home_all_songs">Все треки</string>
+    <string name="search_placeholder">Поиск треков, исполнителей, альбомов…</string>
+    <string name="search_recent_title">Недавние запросы</string>
+    <string name="search_browse_title">Обзор медиатеки</string>
+    <string name="search_no_results">Ничего не найдено по запросу «%1$s»</string>
+    <string name="detail_empty_tracks">В этой коллекции пока нет треков</string>
+
+    <!-- Playlists -->
+    <string name="playlist_add_to_title">Добавить в плейлист</string>
+    <string name="playlist_new">Новый плейлист</string>
+    <string name="playlist_none_yet">Плейлистов пока нет</string>
+    <string name="playlist_create_title">Назовите плейлист</string>
+    <string name="playlist_details_title">Название и описание</string>
+    <string name="playlist_name_label">Название</string>
+    <string name="playlist_name_hint">Название плейлиста</string>
+    <string name="playlist_description_label">Описание</string>
+    <string name="playlist_description_hint">Добавьте описание (необязательно)</string>
+    <string name="playlist_change_cover">Сменить обложку плейлиста</string>
+    <string name="playlist_add_songs_cta">+ Добавить в плейлист</string>
+    <string name="playlist_add_songs_title">Добавить в плейлист</string>
+    <string name="playlist_add_songs_search">Что хотите добавить?</string>
+    <string name="playlist_edit_title">Редактировать плейлист</string>
+    <string name="playlist_select">Выбрать</string>
+    <string name="playlist_delete_confirm_prompt">Удалить этот плейлист навсегда?</string>
+    <string name="playlist_delete_confirm">Удалить «%1$s»?</string>
+    <string name="detail_badge_playlist">Плейлист</string>
+    <string name="detail_badge_folder">Папка</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_remove">Удалить</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_share">Поделиться</string>
+    <string name="action_download">Скачать</string>
+    <string name="action_cancel_download">Отменить загрузку</string>
+    <string name="action_remove_download">Удалить загрузку</string>
+    <string name="action_downloaded">Скачано</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_import_lrc">Импорт .lrc</string>
+    <string name="action_copy">Копировать</string>
+    <string name="action_see_more">…ещё</string>
+    <string name="action_show_less">Свернуть</string>
+    <string name="menu_pin_playlist">Закрепить плейлист</string>
+    <string name="menu_unpin_playlist">Открепить плейлист</string>
+    <string name="menu_pin_album">Закрепить альбом</string>
+    <string name="menu_unpin_album">Открепить альбом</string>
+    <string name="menu_pin_folder">Закрепить папку</string>
+    <string name="menu_unpin_folder">Открепить папку</string>
+    <string name="menu_add_to_other_playlist">В другой плейлист</string>
+    <string name="player_about_track">О треке</string>
+    <string name="player_about_album">Альбом</string>
+    <string name="player_about_artist">Исполнитель</string>
+    <string name="player_about_year_track">Релиз</string>
+    <string name="player_about_source">Папка</string>
+    <string name="player_about_folder">Папка</string>
+    <string name="player_about_audio">Аудио</string>
+    <string name="lyrics_card_empty">Текст не найден</string>
+    <string name="lyrics_searching">Поиск текста…</string>
+    <string name="lyrics_offline_hint">Активен офлайн-режим. Подключитесь к сети для загрузки текста или импортируйте .lrc.</string>
+    <string name="action_expand_lyrics">Развернуть текст</string>
+
+    <!-- Empty & Import States -->
+    <string name="empty_library_title">Медиатека пуста</string>
+    <string name="empty_library_subtitle">Импортируйте MP3, FLAC, M4A, OGG или WAV с устройства или подключите Google Drive. Теги, обложки и тексты считаются автоматически.</string>
+    <string name="import_reading_tags">Чтение тегов и обложек…</string>
+
+    <!-- Queue & Sleep Timer -->
+    <string name="queue_title">Очередь</string>
+    <string name="queue_now_playing">Сейчас играет</string>
+    <string name="queue_up_next">Далее</string>
+    <string name="queue_empty">Очередь пуста</string>
+    <string name="queue_swipe_like_added">Добавлено в Любимые</string>
+    <string name="queue_swipe_like_removed">Убрано из Любимых</string>
+    <string name="queue_swipe_removed">Удалено из очереди</string>
+    <string name="sleep_timer_title">Таймер сна</string>
+    <string name="sleep_timer_off">Выкл</string>
+    <string name="sleep_timer_15m">15 мин</string>
+    <string name="sleep_timer_30m">30 мин</string>
+    <string name="sleep_timer_45m">45 мин</string>
+    <string name="sleep_timer_60m">60 мин</string>
+    <string name="sleep_timer_end_of_track">До конца трека</string>
+    <string name="sleep_timer_active">Осталось %1$s</string>
+
+    <!-- Devices -->
+    <string name="devices_title">Устройства</string>
+    <string name="devices_subtitle">Аудиовыход и беспроводное воспроизведение</string>
+    <string name="devices_this_phone">Этот телефон</string>
+    <string name="devices_active_output">Выход: %1$s</string>
+    <string name="devices_bluetooth_settings">Bluetooth и звук</string>
+    <string name="devices_stage2_title">Wi-Fi Connect и Google Cast</string>
+    <string name="devices_stage2_desc">Синхронизация между устройствами и трансляция на колонки или ТВ.</string>
+
+    <!-- Lyrics -->
+    <string name="lyrics_title">Текст песни</string>
+    <string name="lyrics_empty_title">Текст не найден</string>
+    <string name="lyrics_empty_subtitle">Повторите поиск через LRCLIB или импортируйте файл .lrc.</string>
+
+    <!-- Google Drive -->
+    <string name="drive_connect_title">Подключить Google Drive</string>
+    <string name="drive_connect_subtitle">Слушайте музыку прямо с Диска, синхронизируйте плейлисты и сохраняйте альбомы для офлайн-режима.</string>
+    <string name="drive_client_id_label">OAuth Client ID (Android)</string>
+    <string name="drive_client_id_placeholder">1234567890-xxxx.apps.googleusercontent.com</string>
+    <string name="drive_sign_in_google">Войти через Google</string>
+    <string name="drive_sign_out">Выйти</string>
+    <string name="drive_advanced_title">Расширенные</string>
+    <string name="drive_custom_client_id_hint">Необязательно — оставьте пустым для встроенного Client ID Mona</string>
+    <string name="drive_setup_guide_title">Инструкция по настройке</string>
+    <string name="drive_setup_steps">1. Откройте Google Cloud Console → APIs &amp; Services и включите Google Drive API.\n2. Настройте OAuth consent screen и добавьте себя в тестовые пользователи.\n3. В Credentials создайте OAuth Client ID типа Android с Package Name и SHA-1 ниже.\n4. Вставьте Client ID выше и нажмите Войти через Google.</string>
+    <string name="drive_setup_custom_uri_reminder">Важно: в Google Cloud Console включите «Enable custom URI scheme» в настройках Android OAuth Client ID.</string>
+    <string name="drive_field_package_name">Package Name</string>
+    <string name="drive_field_sha1">Отпечаток APK SHA-1</string>
+    <string name="drive_field_redirect_uri">Redirect URI</string>
+    <string name="drive_field_scopes">OAuth Scopes</string>
+    <string name="drive_music_folder_label">Папка с музыкой</string>
+    <string name="drive_change_folder_hint">Нажмите, чтобы выбрать папку</string>
+    <string name="drive_choose_folder">Выбрать папку Drive</string>
+    <string name="drive_select_folder">Выбрать папку</string>
+    <string name="drive_no_subfolders">В этой папке нет подпапок</string>
+    <string name="drive_open_in_google_drive">Открыть в Google Drive</string>
+    <string name="drive_library_sync_title">Облачная медиатека</string>
+    <string name="drive_sync_action">Синхронизировать с Google Drive</string>
+    <string name="drive_load_library_action">Загрузить медиатеку с Диска</string>
+    <string name="drive_sync_explanation">Синхронизация объединяет плейлисты, Любимые треки и закрепления через _app/library.json. Загрузка восстанавливает облачный снимок.</string>
+    <string name="drive_status_connected">Подключено</string>
+    <string name="drive_status_syncing">Синхронизация…</string>
+
+    <!-- Track Info -->
+    <string name="track_info_title">О треке</string>
+    <string name="track_info_field_title">Название</string>
+    <string name="track_info_field_artist">Исполнитель</string>
+    <string name="track_info_field_album">Альбом</string>
+    <string name="track_info_field_format">Формат</string>
+    <string name="track_info_field_duration">Длительность</string>
+    <string name="track_info_field_size">Размер файла</string>
+    <string name="track_info_field_folder">Папка</string>
+    <string name="track_info_field_file">Имя файла</string>
+    <string name="track_info_field_status">Статус</string>
+    <string name="track_info_status_offline">Офлайн (На устройстве)</string>
+    <string name="track_info_status_cloud">Google Drive (Облако)</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_section_appearance">Оформление</string>
+    <string name="settings_section_library">Медиатека и импорт</string>
+    <string name="settings_section_lyrics">Тексты песен</string>
+    <string name="settings_section_playback">Воспроизведение</string>
+    <string name="settings_section_storage">Хранилище</string>
+    <string name="settings_theme_label">Тема</string>
+    <string name="settings_theme_white_studio">Светлая</string>
+    <string name="settings_theme_oled_black">Тёмная</string>
+    <string name="settings_monochrome_subtitle">Плавно переводить обложки альбомов в монохром</string>
+    <string name="settings_rescan_library">Пересканировать медиатеку</string>
+    <string name="settings_rescan_subtitle">Обновить теги и обложки импортированных файлов</string>
+    <string name="settings_google_drive">Google Drive</string>
+    <string name="settings_google_drive_disconnected">Подключите музыкальную медиатеку Google Drive</string>
+    <string name="settings_lyrics_auto_fetch">Автопоиск текстов (LRCLIB)</string>
+    <string name="settings_lyrics_auto_fetch_subtitle">Автоматически искать синхронизированные тексты и сохранять офлайн</string>
+    <string name="settings_lyrics_drive_sync">Синхронизировать тексты с Drive</string>
+    <string name="settings_lyrics_drive_sync_subtitle">Сохранять файлы .lrc в _app/lyrics/ на Google Drive</string>
+    <string name="settings_lyrics_clear_cache">Очистить кэш текстов</string>
+    <string name="settings_lyrics_clear_cache_subtitle">Удалить сохранённые тексты песен с этого устройства</string>
+    <string name="settings_smooth_fade">Плавное затухание</string>
+    <string name="settings_smooth_fade_subtitle">Мягкое изменение громкости при паузе и переключении трека</string>
+    <string name="settings_crossfade">Кроссфейд</string>
+    <string name="settings_crossfade_subtitle">Плавный переход между концом одного трека и началом следующего</string>
+    <string name="settings_offline_subtitle">Скрыть нескачанные облачные треки и играть только офлайн</string>
+    <string name="settings_storage_offline_downloads">Офлайн-загрузки</string>
+    <string name="settings_storage_covers_lyrics">Кэш обложек и текстов</string>
+    <string name="settings_storage_db">База медиатеки</string>
+    <string name="settings_remove_all_downloads">Удалить все загрузки</string>
+    <string name="settings_remove_downloads_confirm_title">Удалить все загрузки?</string>
+    <string name="settings_remove_downloads_confirm_body">Все скачанные офлайн-треки будут удалены с устройства. Оригиналы на Google Drive не затрагиваются.</string>
+    <string name="settings_clear_covers_lyrics">Очистить кэш обложек и текстов</string>
+    <string name="settings_reset_library">Сбросить медиатеку</string>
+    <string name="settings_reset_library_subtitle">Удалить все треки, плейлисты и кэш обложек</string>
+    <string name="settings_reset_confirm_title">Сбросить медиатеку?</string>
+    <string name="settings_reset_confirm_body">Все импортированные треки, плейлисты, загрузки и кэш будут удалены из Mona. Оригинальные файлы на устройстве и Google Drive не удаляются.</string>
+
+    <!-- Sort Options -->
+    <string name="sort_recently_played">Недавно прослушанные</string>
+    <string name="sort_recently_added">Недавно добавленные</string>
+    <string name="sort_alphabetical">По алфавиту</string>
+
+    <!-- TV Cast & Devices -->
+    <string name="devices_section_current">Текущее устройство</string>
+    <string name="devices_section_wifi">Wi-Fi ТВ и колонки</string>
+    <string name="devices_section_phone_bt">Телефон и Bluetooth</string>
+    <string name="devices_tv_volume">Громкость ТВ</string>
+    <string name="devices_disconnect">Отключить</string>
+    <string name="devices_refresh">Обновить</string>
+    <string name="devices_scanning">Поиск устройств в Wi-Fi…</string>
+    <string name="devices_none_found">ТВ или колонки в этой сети Wi-Fi не найдены</string>
+    <string name="devices_wifi_hint">Убедитесь, что телефон и ТВ подключены к одной сети Wi-Fi.</string>
+    <string name="devices_protocol_cast">Google Cast</string>
+    <string name="devices_protocol_dlna">Wi-Fi ТВ</string>
+    <string name="devices_connecting">Подключение…</string>
+    <string name="devices_connected_to">Подключено к %1$s</string>
+    <string name="devices_disconnected_toast">Воспроизведение возвращено на телефон</string>
+    <string name="devices_switch_to_phone">Переключить на этот телефон</string>
+    <string name="devices_system_output_switcher">Bluetooth и системный звук</string>
+
+    <!-- Mona Connect -->
+    <string name="devices_section_mona_connect">Ваши устройства Mona</string>
+    <string name="devices_peer_online">В сети</string>
+    <string name="devices_peer_same_wifi">Один Wi-Fi</string>
+    <string name="devices_peer_online_wifi">В сети · Один Wi-Fi</string>
+    <string name="devices_peer_volume">Громкость устройства</string>
+    <string name="devices_no_mona_peers">Другие устройства Mona не в сети</string>
+    <string name="devices_no_mona_peers_hint">Откройте Mona на другом телефоне в той же сети Wi-Fi или войдите в тот же аккаунт Google.</string>
+    <string name="settings_section_mona_connect">Mona Connect</string>
+    <string name="settings_connect_device_name">Имя устройства</string>
+    <string name="settings_connect_device_name_placeholder">Имя телефона</string>
+    <string name="settings_connect_allow_remote">Удалённое управление с моих устройств</string>
+    <string name="settings_connect_allow_remote_subtitle">Находите и управляйте воспроизведением на своих телефонах и планшетах</string>
+    <string name="settings_connect_advanced">Расширенные</string>
+    <string name="settings_connect_firebase_url">URL базы Firebase</string>
+    <string name="settings_connect_firebase_placeholder">https://your-project-default-rtdb.firebaseio.com</string>
+    <string name="settings_connect_code">Код подключения (6 цифр)</string>
+    <string name="settings_connect_code_placeholder">напр. 482910</string>
+    <string name="settings_connect_code_hint">Оставьте пустым для автоматического сопряжения через аккаунт Google Drive.</string>
+    <string name="settings_connect_generate_code">Создать</string>
+    <string name="settings_connect_clear_code">Очистить</string>
+    <string name="settings_connect_setup_guide">Инструкция</string>
+    <string name="settings_connect_setup_title">Настройка Mona Connect</string>
+    <string name="settings_connect_setup_intro">Управляйте Mona на других телефонах и планшетах через мобильную сеть или Wi-Fi:</string>
+    <string name="settings_connect_setup_steps">1. Откройте Firebase Console и создайте Realtime Database.\n2. Скопируйте URL базы и вставьте в поле Firebase Database URL.\n3. Войдите в один аккаунт Google Drive на обоих устройствах.\n4. Вставьте правила безопасности ниже в Realtime Database → Rules:</string>
+    <string name="settings_connect_copy_rules">Копировать правила</string>
+    <string name="settings_connect_save">Сохранить</string>
+
+    <!-- About & Updates -->
+    <string name="settings_section_about_updates">О приложении и обновления</string>
+    <string name="settings_version_format">Версия %1$s</string>
+    <string name="settings_check_updates">Проверить</string>
+    <string name="settings_checking_updates">Проверка…</string>
+    <string name="settings_auto_check_updates">Автопроверка обновлений</string>
+    <string name="settings_auto_check_updates_subtitle">Незаметно проверять GitHub Releases раз в 24 часа</string>
+    <string name="settings_update_available">Доступно обновление: %1$s</string>
+    <string name="settings_update_download_apk">Скачать APK</string>
+    <string name="settings_update_downloading">Загрузка…</string>
+    <string name="settings_update_cancel">Отмена</string>
+    <string name="settings_update_open_downloads">Открыть Загрузки</string>
+    <string name="settings_update_download_complete_hint">Загрузка завершена. Нажмите на уведомление или «Открыть Загрузки» для установки.</string>
+    <string name="settings_update_repo_label">Репозиторий GitHub (owner/repo)</string>
+    <string name="settings_update_repo_placeholder">username/mona</string>
+    <string name="settings_update_open_releases">Открыть релизы</string>
+    <string name="settings_update_up_to_date">Установлена последняя версия</string>
+    <string name="settings_update_repo_missing">Сначала укажите репозиторий GitHub.</string>
+
+    <!-- Multi-Artist & Sharing -->
+    <string name="select_artist_title">Выберите исполнителя</string>
+    <string name="player_about_artists">Исполнители</string>
+    <string name="library_import_shared_title">Импорт по ссылке</string>
+    <string name="library_import_shared_subtitle">Открыть ссылку Google Drive</string>
+    <string name="share_import_dialog_title">Импорт по ссылке</string>
+    <string name="share_import_dialog_hint">Вставьте ссылку на файл или папку Google Drive</string>
+    <string name="share_import_placeholder">https://drive.google.com/…</string>
+    <string name="share_import_open">Открыть</string>
+    <string name="share_import_paste">Вставить</string>
+    <string name="share_badge_playlist">Общий плейлист</string>
+    <string name="share_badge_album">Общий альбом</string>
+    <string name="share_badge_track">Общий трек</string>
+    <string name="share_listen_now">Слушать сейчас</string>
+    <string name="share_save_to_drive">Сохранить в Google Drive</string>
+    <string name="share_loading_manifest">Загрузка коллекции…</string>
+    <string name="share_error_title">Не удалось открыть ссылку</string>
+    <string name="share_retry">Повторить</string>
+    <string name="share_chooser_title">Поделиться</string>
+
+    <!-- 0.9.1 & 0.9.2 -->
+    <string name="settings_connect_allow_remote_subtitle_v2">Работает автоматически на устройствах с вашим аккаунтом Google.</string>
+    <string name="settings_connect_status_ready">Готово через аккаунт Google</string>
+    <string name="settings_connect_status_ready_peers">Готово через аккаунт Google · %1$d в сети</string>
+    <string name="settings_connect_status_off">Выкл</string>
+    <string name="settings_connect_status_signin">Войдите в Google Drive для синхронизации устройств</string>
+    <string name="playlist_clear_all">Очистить</string>
+    <string name="playlist_pinned_label">Закреплено</string>
+
+    <string name="action_vinyl_mode">Режим винила</string>
+    <string name="output_switcher_title">Аудиовыход</string>
+    <string name="output_switcher_subtitle">Переключить вывод звука</string>
+    <string name="output_switcher_pair_new">Подключить устройство</string>
+    <string name="output_switcher_volume">Громкость выхода</string>
+    <string name="output_switcher_this_phone">Динамик телефона</string>
+    <string name="jam_section_title">Mona Jam</string>
+    <string name="jam_section_subtitle">Слушайте вместе и собирайте общую очередь</string>
+    <string name="jam_start">Начать Jam</string>
+    <string name="jam_join">Войти в Jam</string>
+    <string name="jam_indicator_format">Jam · %1$d слушают</string>
+    <string name="jam_sheet_title">Mona Jam</string>
+    <string name="jam_sheet_host_subtitle">Вы ведущий сессии</string>
+    <string name="jam_sheet_guest_remote_subtitle">Только пульт</string>
+    <string name="jam_sheet_guest_listen_subtitle">Прослушивание на устройстве</string>
+    <string name="jam_code_label">Код сессии</string>
+    <string name="jam_copy_code">Копировать код</string>
+    <string name="jam_share_link">Поделиться</string>
+    <string name="jam_code_copied">Код Jam скопирован</string>
+    <string name="jam_participants_header">Слушают (%1$d)</string>
+    <string name="jam_host_badge">Ведущий</string>
+    <string name="jam_allow_guest_control">Разрешить гостям управление</string>
+    <string name="jam_allow_guest_control_subtitle">Гости смогут ставить на паузу, переключать и перематывать треки.</string>
+    <string name="jam_end">Завершить Jam</string>
+    <string name="jam_leave">Покинуть Jam</string>
+    <string name="jam_join_title">Войти в Jam</string>
+    <string name="jam_join_hint">Введите 6-значный код или ссылку mona://jam</string>
+    <string name="jam_join_code_placeholder">482917</string>
+    <string name="jam_mode_remote_title">Только пульт</string>
+    <string name="jam_mode_remote_subtitle">Управляйте устройством ведущего и добавляйте треки в очередь</string>
+    <string name="jam_mode_listen_title">Слушать на этом устройстве</string>
+    <string name="jam_mode_listen_subtitle">Синхронное воспроизведение на вашем телефоне</string>
+    <string name="jam_join_confirm">Присоединиться</string>
+    <string name="jam_session_ended">Сессия Jam завершена</string>
+    <string name="jam_invalid_code">Введите корректный 6-значный код Jam</string>
+    <string name="jam_not_found">Сессия Jam не найдена или уже завершена</string>
+    <string name="jam_switch_mode_remote">Переключить в режим пульта</string>
+    <string name="jam_switch_mode_listen">Слушать на этом устройстве</string>
+    <string name="jam_active_pill">Jam · %1$d слушают</string>
+    <string name="jam_title">Mona Jam</string>
+    <string name="jam_guest_mode_label">Режим прослушивания</string>
+    <string name="jam_mode_listen_short">Слушать здесь</string>
+    <string name="jam_mode_remote_short">Только пульт</string>
+    <string name="jam_role_host">Ведущий</string>
+    <string name="jam_role_listening">Слушает здесь</string>
+    <string name="jam_role_remote">Пульт</string>
+    <string name="jam_end_session">Завершить Jam</string>
+    <string name="jam_leave_session">Покинуть Jam</string>
+    <string name="jam_join_subtitle">Введите 6-значный код или ссылку mona://jam</string>
+    <string name="jam_code_input_label">Код или ссылка Jam</string>
+    <string name="jam_join_button">Присоединиться</string>
+    <string name="settings_last_crash_title">Последний отчёт о сбое</string>
+    <string name="settings_last_crash_subtitle">Сохранён после неожиданного закрытия</string>
+    <string name="settings_last_crash_copy">Копировать</string>
+    <string name="settings_last_crash_clear">Очистить</string>
+    <string name="settings_last_crash_copied">Лог сбоя скопирован</string>
+
+    <!-- Mona 0.9.5 -->
+    <string name="settings_language">Язык</string>
+    <string name="language_system_default">Системный</string>
+    <string name="settings_crossfade_off">Выкл</string>
+    <string name="settings_rescan_drive">Пересканировать Google Drive</string>
+    <string name="settings_rescan_drive_subtitle">Проверить папку Music и ярлыки на новые треки</string>
+    <string name="settings_rescan_drive_connect_subtitle">Подключите Google Drive для синхронизации облачной медиатеки</string>
+    <string name="settings_rescan_drive_syncing">Сканирование Google Drive…</string>
+    <string name="settings_mona_loader_guide">Гайд по Mona Loader</string>
+    <string name="settings_mona_loader_guide_subtitle">Загрузка треков, текстов и обложек в Google Drive</string>
+
+    <string name="guide_next">Далее</string>
+    <string name="guide_open_github">Открыть на GitHub</string>
+    <string name="guide_copy_prompt">Копировать промпт</string>
+    <string name="guide_prompt_copied">Промпт скопирован</string>
+    <string name="guide_copied_generic">Скопировано в буфер</string>
+    <string name="guide_open_link">Открыть ссылку</string>
+
+    <string name="guide_slide1_title">Ваша музыка хранится в Google Drive</string>
+    <string name="guide_slide1_body">Mona стримит треки прямо из папки Google Drive / Music — вместе с обложками, синхронизированными текстами .lrc, фото артистов и плейлистами.</string>
+    <string name="guide_slide1_desktop_title">Рекомендуем: Google Drive для ПК</string>
+    <string name="guide_slide1_desktop_body">Установите Google Drive for Desktop на Windows или macOS, чтобы папка Music открывалась как локальный диск. Все загруженные туда файлы сразу попадут в Mona.</string>
+
+    <string name="guide_slide2_title">Настройка через ИИ-агента</string>
+    <string name="guide_slide2_body">Используйте Antigravity, Claude Code, Codex или другие терминальные/десктопные AI-клиенты, чтобы установить mona-loader и загружать треки, альбомы и CSV-плейлисты Spotify прямо в папку Music.</string>
+    <string name="guide_slide2_prompt_text">Изучи или склонируй https://github.com/ookutoimasu/mona/tree/main/tools/mona-loader, установи зависимости Python и ffmpeg при необходимости, укажи MONA_MUSIC_DIR на мою папку Google Drive Music и помоги скачать треки, альбомы и тексты в Mona.</string>
+
+    <string name="guide_slide3_title">Бесплатные CLI ИИ-агенты</string>
+    <string name="guide_slide3_step1">Установите Node.js при необходимости, создайте папку (например, Downloads/mona_loader) и откройте в ней терминал.</string>
+    <string name="guide_slide3_step2">Запустите одного из бесплатных CLI-агентов ниже и войдите в бесплатный тариф.</string>
+    <string name="guide_slide3_step3">Вставьте промпт со 2-го слайда — агент сам настроит mona-loader и скачает музыку.</string>
+
+    <string name="guide_slide4_title">Приложения и Telegram-боты</string>
+    <string name="guide_slide4_body">Не хотите использовать терминал? Скачивайте аудио с YouTube с помощью расширения «Nova Video Saver» или через Telegram-ботов.</string>
+    <string name="guide_slide4_nova_subtitle">Десктопный загрузчик (релиз v1.10 на GitHub)</string>
+    <string name="guide_slide4_bot_youtube">Загрузка с YouTube Music</string>
+    <string name="guide_slide4_bot_yandex">Загрузка из Яндекс Музыки</string>
+    <string name="guide_slide4_tip">Перенесите скачанные аудиофайлы в Google Drive / Music, затем нажмите «Пересканировать Google Drive» в настройках Mona.</string>
+
+    <string name="share_add_to_mona_instructions">Добавить в Mona:\n1. Откройте ссылку в Google Drive\n2. Нажмите ⋮ → Упорядочить → Добавить ярлык\n3. Выберите папку Music\n4. В Mona: Настройки → %1$s</string>
+
+    <string name="toast_offline_enabled">Офлайн-режим включён</string>
+    <string name="toast_offline_disabled">Офлайн-режим отключён</string>
+
+    <!-- Mona 0.9.6 -->
+    <string name="drive_full_rescan">Полный перескан</string>
+    <string name="drive_sync_up_to_date">Библиотека актуальна</string>
+    <string name="drive_sync_delta_added">+%1$d добавлено</string>
+    <string name="drive_sync_delta_updated">%1$d обновлено</string>
+    <string name="drive_sync_delta_removed">-%1$d удалено</string>
+    <string name="drive_sync_checking_changes">Проверка изменений на Диске…</string>
+
+    <!-- Mona 0.9.7 -->
+    <string name="drive_sync_artist_portraits">Синхронизация фото артистов…</string>
+    <string name="settings_show_incomplete_albums">Показывать неполные альбомы</string>
+    <string name="settings_show_incomplete_albums_subtitle">Отображать неполные и одиночные альбомы в разделе «Медиатека → Альбомы»</string>
+    <string name="library_incomplete_albums_hidden_title">Неполные альбомы скрыты</string>
+    <string name="library_incomplete_albums_hidden_subtitle">Сейчас в медиатеке есть только неполные или одиночные альбомы. Их можно включить в настройках.</string>
+    <string name="library_open_settings_action">Открыть настройки</string>
+    <string name="settings_restart_track_on_previous">Перезапуск трека по кнопке «Назад»</string>
+    <string name="settings_restart_track_on_previous_subtitle">После 3,5 сек кнопка «Назад» начинает трек заново вместо перехода к предыдущему</string>
+</resources>

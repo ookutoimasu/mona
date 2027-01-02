@@ -197,6 +197,7 @@ fun HalfToFullGlassModalSheet(
                 cornerRadius = 28.dp,
                 level = GlassLevel.Elevated,
                 useBackdropBlur = true,
+                openBottomEdge = true,
             ) {
                 Column(
                     modifier = Modifier
@@ -798,6 +799,7 @@ fun PlayerTrackContextBottomSheet(
     onToggleMonochromeCovers: (Boolean) -> Unit,
     onOpenSleepTimer: () -> Unit,
     onOpenTrackInfo: () -> Unit,
+    onShareTrack: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     val glass = LocalMonoGlass.current
@@ -947,7 +949,7 @@ fun PlayerTrackContextBottomSheet(
             testTag = "ctx_player_share",
             onClick = {
                 onDismiss()
-                shareTrackIntent(context, track)
+                if (onShareTrack != null) onShareTrack() else shareTrackIntent(context, track)
             },
         )
 
@@ -1014,6 +1016,7 @@ fun LibraryTrackContextBottomSheet(
     onGoToAlbum: () -> Unit,
     onGoToArtist: () -> Unit,
     onOpenTrackInfo: () -> Unit,
+    onShareTrack: (() -> Unit)? = null,
     onRemoveFromPlaylist: (() -> Unit)? = null,
     onDeleteFromLibrary: () -> Unit,
     onDismiss: () -> Unit,
@@ -1132,7 +1135,7 @@ fun LibraryTrackContextBottomSheet(
             testTag = "ctx_track_share",
             onClick = {
                 onDismiss()
-                shareTrackIntent(context, track)
+                if (onShareTrack != null) onShareTrack() else shareTrackIntent(context, track)
             },
         )
         ContextSheetRow(

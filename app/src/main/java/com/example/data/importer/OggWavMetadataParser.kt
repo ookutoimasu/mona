@@ -409,6 +409,7 @@ object OggWavMetadataParser {
         var album: String? = null
         var albumArtist: String? = null
         var trackNumber: Int? = null
+        var trackTotal: Int? = null
         var year: Int? = null
         var lyrics: String? = null
         var coverBytes: ByteArray? = null
@@ -431,8 +432,16 @@ object OggWavMetadataParser {
                 "ARTIST" -> if (artist == null) artist = value
                 "ALBUM" -> if (album == null) album = value
                 "ALBUMARTIST", "ALBUM ARTIST" -> if (albumArtist == null) albumArtist = value
-                "TRACKNUMBER" -> if (trackNumber == null) {
-                    trackNumber = value.substringBefore('/').trim().toIntOrNull()?.takeIf { it > 0 }
+                "TRACKNUMBER" -> {
+                    if (trackNumber == null) {
+                        trackNumber = value.substringBefore('/').trim().toIntOrNull()?.takeIf { it > 0 }
+                    }
+                    if (trackTotal == null && value.contains('/')) {
+                        trackTotal = value.substringAfter('/').trim().toIntOrNull()?.takeIf { it in 1..99 }
+                    }
+                }
+                "TRACKTOTAL", "TOTALTRACKS" -> if (trackTotal == null) {
+                    trackTotal = value.trim().toIntOrNull()?.takeIf { it in 1..99 }
                 }
                 "DATE", "YEAR" -> if (year == null) {
                     year = YEAR_REGEX.find(value)?.value?.toIntOrNull()
@@ -459,6 +468,7 @@ object OggWavMetadataParser {
             album = album,
             albumArtist = albumArtist ?: resolvedArtist,
             trackNumber = trackNumber,
+            trackTotal = trackTotal,
             year = year,
             lyrics = lyrics,
             coverBytes = coverBytes,
@@ -472,6 +482,7 @@ object OggWavMetadataParser {
         var album: String? = null
         var year: Int? = null
         var trackNumber: Int? = null
+        var trackTotal: Int? = null
 
         var pos = start
         while (pos + 8 <= end) {
@@ -489,8 +500,13 @@ object OggWavMetadataParser {
                     "IART" -> if (artist == null) artist = value
                     "IPRD" -> if (album == null) album = value
                     "ICRD" -> if (year == null) year = YEAR_REGEX.find(value)?.value?.toIntOrNull()
-                    "ITRK", "IPRT" -> if (trackNumber == null) {
-                        trackNumber = value.substringBefore('/').trim().toIntOrNull()?.takeIf { it > 0 }
+                    "ITRK", "IPRT" -> {
+                        if (trackNumber == null) {
+                            trackNumber = value.substringBefore('/').trim().toIntOrNull()?.takeIf { it > 0 }
+                        }
+                        if (trackTotal == null && value.contains('/')) {
+                            trackTotal = value.substringAfter('/').trim().toIntOrNull()?.takeIf { it in 1..99 }
+                        }
                     }
                 }
             }
@@ -507,6 +523,7 @@ object OggWavMetadataParser {
             album = album,
             albumArtist = artist,
             trackNumber = trackNumber,
+            trackTotal = trackTotal,
             year = year,
         )
     }
@@ -534,6 +551,7 @@ object OggWavMetadataParser {
             album = primary.album ?: fallback.album,
             albumArtist = primary.albumArtist ?: fallback.albumArtist,
             trackNumber = primary.trackNumber ?: fallback.trackNumber,
+            trackTotal = primary.trackTotal ?: fallback.trackTotal,
             year = primary.year ?: fallback.year,
             durationMs = if (primary.durationMs > 0L) primary.durationMs else fallback.durationMs,
             bitrateKbps = if (primary.bitrateKbps > 0) primary.bitrateKbps else fallback.bitrateKbps,

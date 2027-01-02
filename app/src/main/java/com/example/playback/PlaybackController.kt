@@ -194,6 +194,40 @@ object VinylAudioCurve {
     }
 }
 
+/**
+ * Pure decision helper for previous-track navigation (swipe right vs |< button).
+ */
+object TrackSkipPolicy {
+    const val RESTART_THRESHOLD_MS: Long = 3_500L
+
+    enum class PreviousAction {
+        RESTART_CURRENT,
+        GO_TO_PREVIOUS,
+        WRAP_TO_LAST,
+    }
+
+    fun decidePreviousAction(
+        positionMs: Long,
+        currentIndex: Int,
+        queueSize: Int,
+        hasPreviousMediaItem: Boolean,
+        repeatAll: Boolean,
+        forcePrevious: Boolean,
+        restartTrackOnPrevious: Boolean = false,
+    ): PreviousAction {
+        if (!forcePrevious && restartTrackOnPrevious && positionMs > RESTART_THRESHOLD_MS) {
+            return PreviousAction.RESTART_CURRENT
+        }
+        if (hasPreviousMediaItem || currentIndex > 0) {
+            return PreviousAction.GO_TO_PREVIOUS
+        }
+        if (repeatAll && queueSize > 1) {
+            return PreviousAction.WRAP_TO_LAST
+        }
+        return PreviousAction.RESTART_CURRENT
+    }
+}
+
 data class PlaybackUiState(
     val currentTrack: TrackEntity? = null,
     val queue: List<TrackEntity> = emptyList(),
@@ -268,6 +302,7 @@ class PlaybackController(
 
     private var desiredSmoothFade: Boolean = true
     private var desiredCrossfadeSeconds: Int = 0
+    private var desiredRestartTrackOnPrevious: Boolean = false
 
     private val trackRegistry = mutableMapOf<String, TrackEntity>()
 
@@ -285,6 +320,14 @@ class PlaybackController(
 
     @Volatile
     private var isVinylBrakingActive: Boolean = false
+
+    private val playPauseGuard = PlayPauseStateGuard(windowMs = 500L)
+
+    @Volatile
+    private var seekGraceUntilMs: Long = 0L
+
+    @Volatile
+    private var seekGraceTargetMs: Long = 0L
 
     private var vinylRampJob: Job? = null
 
@@ -993,13 +1036,33 @@ class PlaybackController(
             }
             MonaCommandType.PREV -> {
                 withController { controller ->
-                    if (controller.currentPosition > 3_500L) {
-                        controller.seekTo(0L)
-                    } else if (controller.hasPreviousMediaItem()) {
-                        controller.seekToPreviousMediaItem()
-                        if (!controller.isPlaying) controller.play()
-                    } else {
-                        controller.seekTo(0L)
+                    val action = TrackSkipPolicy.decidePreviousAction(
+                        positionMs = controller.currentPosition.coerceAtLeast(0L),
+                        currentIndex = controller.currentMediaItemIndex,
+                        queueSize = controller.mediaItemCount,
+                        hasPreviousMediaItem = controller.hasPreviousMediaItem(),
+                        repeatAll = controller.repeatMode == Player.REPEAT_MODE_ALL,
+                        forcePrevious = false,
+                        restartTrackOnPrevious = desiredRestartTrackOnPrevious,
+                    )
+                    when (action) {
+                        TrackSkipPolicy.PreviousAction.GO_TO_PREVIOUS -> {
+                            if (controller.hasPreviousMediaItem()) {
+                                controller.seekToPreviousMediaItem()
+                            } else if (controller.currentMediaItemIndex > 0) {
+                                controller.seekTo(controller.currentMediaItemIndex - 1, 0L)
+                            }
+                            if (!controller.isPlaying) controller.play()
+                        }
+                        TrackSkipPolicy.PreviousAction.WRAP_TO_LAST -> {
+                            if (controller.mediaItemCount > 0) {
+                                controller.seekTo(controller.mediaItemCount - 1, 0L)
+                                if (!controller.isPlaying) controller.play()
+                            }
+                        }
+                        TrackSkipPolicy.PreviousAction.RESTART_CURRENT -> {
+                            controller.seekTo(0L)
+                        }
                     }
                     syncStateFromPlayer()
                     connectManager.notifyLocalPlaybackStateChanged(immediate = true)
@@ -1356,9 +1419,14 @@ class PlaybackController(
     // Playback Controls (transparently route to Local ExoPlayer or Active TV)
     // -------------------------------------------------------------------------
 
-    fun applyTransitionSettings(smoothFadeEnabled: Boolean, crossfadeSeconds: Int) {
+    fun applyTransitionSettings(
+        smoothFadeEnabled: Boolean,
+        crossfadeSeconds: Int,
+        restartTrackOnPrevious: Boolean = desiredRestartTrackOnPrevious,
+    ) {
         desiredSmoothFade = smoothFadeEnabled
         desiredCrossfadeSeconds = crossfadeSeconds.coerceIn(0, 5)
+        desiredRestartTrackOnPrevious = restartTrackOnPrevious
         mediaController?.let { pushTransitionConfig(it) }
     }
 
@@ -1366,6 +1434,7 @@ class PlaybackController(
         val args = Bundle().apply {
             putBoolean(MonoPlaybackService.ARG_SMOOTH_FADE, desiredSmoothFade)
             putInt(MonoPlaybackService.ARG_CROSSFADE_SECONDS, desiredCrossfadeSeconds)
+            putBoolean(MonoPlaybackService.ARG_RESTART_TRACK_ON_PREVIOUS, desiredRestartTrackOnPrevious)
         }
         controller.sendCustomCommand(
             SessionCommand(MonoPlaybackService.CMD_SET_AUDIO_TRANSITIONS, Bundle.EMPTY),
@@ -1478,6 +1547,8 @@ class PlaybackController(
                 }
                 loadRemoteTrackAtIndex(safeIndex, startPositionMs.coerceAtLeast(0L), autoPlay = true)
             } else {
+                playPauseGuard.clear()
+                seekGraceUntilMs = 0L
                 controller.play()
                 lastTransitionTrackId = tracks[safeIndex].id
                 onTrackStarted(tracks[safeIndex].id)
@@ -1502,10 +1573,11 @@ class PlaybackController(
     }
 
     private fun cancelVinylAudioRampAndReset(controller: MediaController?) {
+        val hadActiveRamp = vinylRampJob != null || isVinylBrakingActive
         vinylRampJob?.cancel()
         vinylRampJob = null
         isVinylBrakingActive = false
-        if (controller != null) {
+        if (hadActiveRamp && controller != null) {
             runOnMain {
                 runCatching {
                     controller.playbackParameters = PlaybackParameters(1.0f, 1.0f)
@@ -1513,11 +1585,13 @@ class PlaybackController(
                 }
             }
         }
-        _state.update { current ->
-            current.copy(
-                isVinylBraking = false,
-                vinylMotorSpeed = if (current.isPlaying) 1f else 0f,
-            )
+        if (hadActiveRamp) {
+            _state.update { current ->
+                current.copy(
+                    isVinylBraking = false,
+                    vinylMotorSpeed = if (current.isPlaying) 1f else 0f,
+                )
+            }
         }
     }
 
@@ -1589,11 +1663,17 @@ class PlaybackController(
                 return@withController
             }
 
-            if (controller.isPlaying) {
+            val nowMs = System.currentTimeMillis()
+            val effectivelyPlaying = playPauseGuard.resolveIsPlaying(controller.isPlaying, nowMs)
+
+            if (effectivelyPlaying) {
                 if (shouldUseVinylAudioPhysics) {
+                    playPauseGuard.clear()
                     startVinylBrakeAndPause(controller)
                 } else {
                     cancelVinylAudioRampAndReset(controller)
+                    playPauseGuard.recordUserIntent(targetPlaying = false, nowMs = nowMs)
+                    _state.update { it.copy(isPlaying = false, vinylMotorSpeed = 0f) }
                     controller.pause()
                 }
             } else {
@@ -1601,9 +1681,12 @@ class PlaybackController(
                     controller.seekTo(0, 0L)
                 }
                 if (shouldUseVinylAudioPhysics) {
+                    playPauseGuard.clear()
                     startVinylSpinUpAndPlay(controller)
                 } else {
                     cancelVinylAudioRampAndReset(controller)
+                    playPauseGuard.recordUserIntent(targetPlaying = true, nowMs = nowMs)
+                    _state.update { it.copy(isPlaying = true, vinylMotorSpeed = 1f) }
                     controller.play()
                 }
             }
@@ -1720,17 +1803,21 @@ class PlaybackController(
         }
 
         withController { controller ->
+            playPauseGuard.clear()
+            seekGraceUntilMs = 0L
             cancelVinylAudioRampAndReset(controller)
             if (controller.hasNextMediaItem()) {
                 controller.seekToNextMediaItem()
                 if (!controller.isPlaying) controller.play()
             } else if (controller.mediaItemCount > 0) {
                 controller.seekTo(0, 0L)
+                if (!controller.isPlaying) controller.play()
             }
+            syncStateFromPlayer()
         }
     }
 
-    fun skipPrevious() {
+    fun skipPrevious(forcePrevious: Boolean = false) {
         if (isRemotePeerConnected) {
             connectManager.sendCommandToConnectedPeer(
                 MonaRemoteCommand(
@@ -1743,26 +1830,61 @@ class PlaybackController(
         }
         if (isRemoteCasting) {
             val current = _state.value
-            if (current.positionMs > 3_500L) {
-                seekToMs(0L)
-            } else if (current.currentIndex > 0) {
-                loadRemoteTrackAtIndex(current.currentIndex - 1, startPositionMs = 0L, autoPlay = true)
-            } else {
-                seekToMs(0L)
+            val action = TrackSkipPolicy.decidePreviousAction(
+                positionMs = current.positionMs,
+                currentIndex = current.currentIndex,
+                queueSize = current.queue.size,
+                hasPreviousMediaItem = current.currentIndex > 0,
+                repeatAll = current.repeatMode == RepeatModeOption.ALL,
+                forcePrevious = forcePrevious,
+                restartTrackOnPrevious = desiredRestartTrackOnPrevious,
+            )
+            when (action) {
+                TrackSkipPolicy.PreviousAction.GO_TO_PREVIOUS -> {
+                    val prevIdx = (current.currentIndex - 1).coerceAtLeast(0)
+                    loadRemoteTrackAtIndex(prevIdx, startPositionMs = 0L, autoPlay = true)
+                }
+                TrackSkipPolicy.PreviousAction.WRAP_TO_LAST -> {
+                    loadRemoteTrackAtIndex(current.queue.lastIndex, startPositionMs = 0L, autoPlay = true)
+                }
+                TrackSkipPolicy.PreviousAction.RESTART_CURRENT -> seekToMs(0L)
             }
             return
         }
 
         withController { controller ->
+            playPauseGuard.clear()
+            seekGraceUntilMs = 0L
             cancelVinylAudioRampAndReset(controller)
-            if (controller.currentPosition > 3_500L) {
-                controller.seekTo(0L)
-            } else if (controller.hasPreviousMediaItem()) {
-                controller.seekToPreviousMediaItem()
-                if (!controller.isPlaying) controller.play()
-            } else {
-                controller.seekTo(0L)
+            val action = TrackSkipPolicy.decidePreviousAction(
+                positionMs = controller.currentPosition.coerceAtLeast(0L),
+                currentIndex = controller.currentMediaItemIndex,
+                queueSize = controller.mediaItemCount,
+                hasPreviousMediaItem = controller.hasPreviousMediaItem(),
+                repeatAll = controller.repeatMode == Player.REPEAT_MODE_ALL,
+                forcePrevious = forcePrevious,
+                restartTrackOnPrevious = desiredRestartTrackOnPrevious,
+            )
+            when (action) {
+                TrackSkipPolicy.PreviousAction.GO_TO_PREVIOUS -> {
+                    if (controller.hasPreviousMediaItem()) {
+                        controller.seekToPreviousMediaItem()
+                    } else if (controller.currentMediaItemIndex > 0) {
+                        controller.seekTo(controller.currentMediaItemIndex - 1, 0L)
+                    }
+                    if (!controller.isPlaying) controller.play()
+                }
+                TrackSkipPolicy.PreviousAction.WRAP_TO_LAST -> {
+                    if (controller.mediaItemCount > 0) {
+                        controller.seekTo(controller.mediaItemCount - 1, 0L)
+                        if (!controller.isPlaying) controller.play()
+                    }
+                }
+                TrackSkipPolicy.PreviousAction.RESTART_CURRENT -> {
+                    controller.seekTo(0L)
+                }
             }
+            syncStateFromPlayer()
         }
     }
 
@@ -1804,6 +1926,8 @@ class PlaybackController(
 
         withController { controller ->
             cancelVinylAudioRampAndReset(controller)
+            seekGraceTargetMs = target
+            seekGraceUntilMs = System.currentTimeMillis() + 360L
             controller.seekTo(target)
             _state.update { it.copy(positionMs = target) }
             saveCheckpointNow()
@@ -2133,9 +2257,16 @@ class PlaybackController(
         }
         val rawDuration = controllerDuration ?: activeTrack?.durationMs ?: 0L
         val rawPosition = controller.currentPosition.coerceAtLeast(0L)
+        val now = System.currentTimeMillis()
+        val guardedPlaying = playPauseGuard.resolveIsPlaying(controller.isPlaying, now)
+        val effectivePosition = if (now < seekGraceUntilMs && kotlin.math.abs(rawPosition - seekGraceTargetMs) > 1_200L) {
+            seekGraceTargetMs
+        } else {
+            rawPosition
+        }
 
         _state.update {
-            val effectivePlaying = if (isVinylBrakingActive) false else controller.isPlaying
+            val effectivePlaying = if (isVinylBrakingActive) false else guardedPlaying
             val effectiveMotorSpeed = if (vinylRampJob?.isActive == true) {
                 it.vinylMotorSpeed
             } else {
@@ -2148,7 +2279,7 @@ class PlaybackController(
                 currentIndex = index,
                 isPlaying = effectivePlaying,
                 isBuffering = controller.playbackState == Player.STATE_BUFFERING,
-                positionMs = rawPosition,
+                positionMs = effectivePosition,
                 durationMs = rawDuration,
                 shuffleEnabled = controller.shuffleModeEnabled,
                 repeatMode = RepeatModeOption.fromMedia3(controller.repeatMode),
@@ -2165,10 +2296,15 @@ class PlaybackController(
             while (isActive && !isAnyRemoteActive) {
                 val controller = mediaController
                 if (controller != null) {
-                    val pos = controller.currentPosition.coerceAtLeast(0L)
+                    val now = System.currentTimeMillis()
+                    val rawPos = controller.currentPosition.coerceAtLeast(0L)
+                    val pos = if (now < seekGraceUntilMs && kotlin.math.abs(rawPos - seekGraceTargetMs) > 1_200L) {
+                        seekGraceTargetMs
+                    } else {
+                        rawPos
+                    }
                     val dur = controller.duration.takeIf { it > 0L } ?: _state.value.durationMs
                     _state.update { it.copy(positionMs = pos, durationMs = dur) }
-                    val now = System.currentTimeMillis()
                     if (now - lastCheckpointAt > 4_000L) {
                         lastCheckpointAt = now
                         onCheckpoint(_state.value.currentTrack?.id, pos)
